@@ -1,14 +1,25 @@
 # Bot-MeowBibi
 
-Trợ lý AI hỗ trợ khách hàng cho **VYNXCLOUD**, phát triển trên nền tảng mã nguồn mở
-[Basjoo](https://github.com/haoyiyin/basjoo). Đây là repository của nhánh tích hợp
-và tùy chỉnh, không phải một hệ thống AI được viết hoàn toàn từ đầu.
+**Bot-MeowBibi** là phân hệ trợ lý thông minh của **VYNXCLOUD**, tiếp nhận câu hỏi,
+tư vấn dịch vụ Cloud VPS/Hosting, hướng dẫn thao tác và cung cấp thông tin có căn cứ
+ngay trong khung chat hỗ trợ của website.
 
 **Đề tài:** Xây dựng website thương mại điện tử cung cấp dịch vụ Cloud VPS có trợ lý
 thông minh hỗ trợ tư vấn khách hàng và quản lý vận hành dịch vụ.
 
-Tên repository là Bot-MeowBibi. Tài khoản bot hiển thị trên Vynx, tên package,
-Compose project và volume Basjoo được giữ nguyên để bảo toàn tương thích/dữ liệu.
+Phân hệ gồm backend hội thoại, dashboard quản trị AI, kho tri thức, bộ tiếp nhận
+catalog và các thành phần liên kết với Vynx. Tài khoản bot trên website có danh tính
+hiển thị riêng; tên repository không tự thay đổi tên tài khoản hoặc cấu hình vận hành.
+
+## Mục lục báo cáo
+
+| Nội dung cần trình bày | Tài liệu |
+| --- | --- |
+| Mục tiêu, vai trò, kiến trúc và công nghệ | README này và [kiến trúc hệ thống](docs/BOT_MEOWBIBI_ARCHITECTURE.md) |
+| Chức năng, tác nhân, tiền điều kiện, xử lý và kết quả | [Đặc tả chức năng](docs/MEOWBIBI_FUNCTIONAL_SPEC.md) |
+| Use case, activity, sequence, dữ liệu và triển khai | [Bộ sơ đồ hoạt động](docs/MEOWBIBI_DIAGRAMS.md) |
+| Phạm vi đã nghiệm thu, giới hạn và hướng phát triển | Các bảng hiện trạng và [lộ trình](docs/VYNX_MEOW_AI_UPGRADE_PLAN.md) |
+| Đối chiếu nội dung báo cáo phiên bản trước | [Hướng dẫn cập nhật báo cáo](docs/BAO_CAO_CAP_NHAT.md) |
 
 ## Trạng thái
 
@@ -21,9 +32,9 @@ Mốc đối chiếu: **02/12/2026**. Các kết quả dưới đây là kết q
 | Hội thoại Việt/Anh, link có nhãn, tiếp nối ngữ cảnh | Đã tùy chỉnh và kiểm thử trong phạm vi hỗ trợ khách |
 | Tên gói, giá tham khảo, chu kỳ, cấu hình, DEMO/thật, tồn kho | Có nguồn catalog được backend kiểm chứng |
 | Đồng bộ catalog giữa hai server | Chu kỳ 2 phút, bản tin có hiệu lực tối đa 300 giây |
-| Dashboard, workspace, knowledge base, RAG, SSE, human takeover | Năng lực kế thừa Basjoo; không đồng nghĩa mọi luồng đã nghiệm thu trên Vynx |
+| Dashboard, workspace, knowledge base, RAG, SSE, human takeover | Có trong hệ thống; không đồng nghĩa mọi luồng đã nghiệm thu trên Vynx |
 | Tiếng Việt/Anh và hiển thị thời gian Việt Nam | Có phần tùy chỉnh giao diện và regression tests |
-| Tra cứu VPS riêng của khách, báo cáo admin qua Function Calling | Chưa kích hoạt trong bản chat Basjoo hiện hành |
+| Tra cứu VPS riêng của khách, báo cáo admin qua Function Calling | Chưa kích hoạt trong bản chat hiện hành |
 | Restart/stop/reinstall, thêm/sửa/xóa dịch vụ, tài chính tự động | Chưa bật cho bot |
 
 Catalog hiện không tự cấp quyền gọi nhà cung cấp thật. Khi chuyển chế độ kinh doanh
@@ -53,15 +64,31 @@ flowchart LR
 Vynx quản lý xác thực, quyền, dữ liệu nghiệp vụ và ca trực. Bot xử lý hội thoại,
 truy xuất nguồn được cấp và tạo câu trả lời. **LLM không phải nơi quyết định quyền.**
 
+## Hoạt động của một lượt hỗ trợ
+
+1. Khách gửi tin; Vynx kiểm tra phiên, CSRF, visit và người đang phụ trách hỗ trợ.
+2. Vynx lưu tin và trả trạng thái cho giao diện. Khi đến lượt AI, giao diện yêu cầu
+   câu trả lời riêng; backend giữ job để tránh xử lý trùng.
+3. Bridge ánh xạ danh tính/phiên sang định danh hội thoại AI và gửi yêu cầu server-to-server.
+   Cookie, mật khẩu và thông tin xác thực của Vynx không được đưa vào câu hỏi cho model.
+4. MeowBibi kiểm tra agent/phiên, lấy lịch sử đúng khách, tìm kiến thức liên quan và
+   đọc catalog còn hiệu lực nếu câu hỏi cần gói/giá/cấu hình.
+5. Model sinh câu trả lời. Backend kiểm liên kết và hiệu lực nguồn; PHP kiểm lại job,
+   visit và ca trực trước khi phát tin dưới danh tính bot.
+
+Nhánh nhân viên trực không bị ép chuyển sang AI. Không có dữ liệu kiểm chứng thì
+bot phải nói rõ giới hạn, không tự xác nhận đơn đã thanh toán hoặc VPS đã được sửa.
+Chi tiết và các nhánh lỗi nằm trong [đặc tả xử lý](docs/MEOWBIBI_FUNCTIONAL_SPEC.md).
+
 ## Công nghệ
 
 | Phần | Công nghệ |
 | --- | --- |
 | Backend AI | Python, FastAPI, SQLAlchemy async, aiosqlite |
-| Dashboard | React, TypeScript, Vite; thư mục `frontend-nextjs` là tên kế thừa |
+| Dashboard | React, TypeScript, Vite; tên thư mục kỹ thuật là `frontend-nextjs` |
 | Widget nhúng | TypeScript, esbuild |
 | Dữ liệu AI / vector / cache | SQLite / Qdrant / Redis |
-| Thu thập tài liệu | Dịch vụ crawl4ai kế thừa, thư mục `scrapling-service` |
+| Thu thập tài liệu | Dịch vụ crawl4ai, thư mục `scrapling-service` |
 | Triển khai | Docker Compose, Nginx; kết nối server qua Tailscale |
 | Website nghiệp vụ | PHP + MySQL trong repository Vynx riêng |
 
@@ -73,7 +100,7 @@ truy xuất nguồn được cấp và tạo câu trả lời. **LLM không ph�
 | `backend/services/reply_guidance.py` | Chính sách trả lời, truy vấn tiếp nối và ranh giới dữ liệu |
 | `backend/services/vynx_catalog.py` | Schema, kiểm tra và tạo context catalog |
 | `backend/services/vynx_navigation.py` | Shortcut, kiểm liên kết và xử lý câu trả lời |
-| `frontend-nextjs/` | Dashboard quản trị Basjoo được tùy chỉnh |
+| `frontend-nextjs/` | Dashboard quản trị MeowBibi |
 | `widget/` | Widget nhúng và bản địa hóa |
 | `deploy/trial/` | Nguồn đồng bộ và script vận hành theo từng đợt |
 | `docs/` | Kiến trúc, hướng dẫn báo cáo và lộ trình hiện hành |
@@ -131,6 +158,8 @@ test của toàn repository. Bộ kiểm thử frontend/widget và kiểm tra Gi
 ## Tài liệu báo cáo
 
 - [Kiến trúc và luồng xử lý](docs/BOT_MEOWBIBI_ARCHITECTURE.md).
+- [Đặc tả chức năng và kịch bản nghiệp vụ](docs/MEOWBIBI_FUNCTIONAL_SPEC.md).
+- [Bộ sơ đồ hệ thống](docs/MEOWBIBI_DIAGRAMS.md).
 - [Cập nhật báo cáo từ Meow-AI sang Bot-MeowBibi](docs/BAO_CAO_CAP_NHAT.md).
 - [Lộ trình hiện hành](docs/VYNX_MEOW_AI_UPGRADE_PLAN.md).
 - [Tiến trình triển khai](deploy/trial/PROGRESS.md).
@@ -143,5 +172,4 @@ volume, bản backup hoặc artifact triển khai. Chỉ mẫu cấu hình khôn
 Kiểm tra publication theo pattern không thay thế hoàn toàn review thủ công.
 
 Giữ nguyên [MIT License](LICENSE), copyright tác giả Basjoo và lịch sử upstream.
-Phần đóng góp của nhánh này là tích hợp Vynx, đồng bộ catalog có kiểm soát, điều hướng,
-chính sách hội thoại, bản địa hóa, kiểm thử và quy trình phát hành tương ứng.
+Các chức năng và kết quả kỹ thuật của MeowBibi được mô tả trong bộ tài liệu phía trên.

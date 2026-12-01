@@ -988,3 +988,22 @@ production use or large knowledge ingestion.
   EmBeHocCode and the verified GitHub noreply identity; configured only this repo,
   not global Git settings. Source/tests staged for the authorized commit/push.
   Final publication is verified by remote main SHA and working-tree status.
+
+## Product-focused technical documentation - 2026-12-02 (LOCAL ONLY)
+- User requested a report-ready description of MeowBibi behavior and Vynx linkage.
+  Updated README to lead with product purpose, feature status and request flow;
+  preserved LICENSE/copyright notices and existing upstream reference documents.
+  No claim of original authorship for the complete codebase added.
+- Added MEOWBIBI_FUNCTIONAL_SPEC.md and MEOWBIBI_DIAGRAMS.md. Covers actors,
+  functional cases, input/preconditions, two-request website bridge/job handling,
+  context/retrieval, catalog TTL/stock/DEMO, routes, data separation, errors and
+  current-versus-planned operations. No private VPS reads or mutation marked active.
+- Ten Mermaid blocks across README/architecture/new diagrams: use-case overview,
+  activity, sequence, RAG, core ERD, deployment and catalog synchronization views.
+  ERD45fields/12foreign-key attributes matched to Python AST without importing
+  application/database modules. Selected10entities are not the entire schema.
+- Checked4documents for valid UTF-8/fences and22local links. Publication pattern
+  scan536files/no findings; diff whitespace check passes. Mermaid cardinality
+  notation checked against official docs; diagrams not browser-rendered this turn.
+- Documentation-only changes, no runtime/DB/config/model calls, no commit/push
+  for this supplement. Full app tests not rerun because runtime files unchanged.

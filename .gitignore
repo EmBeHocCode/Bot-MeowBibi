@@ -130,6 +130,8 @@ temp/
 !/docs/VYNX_MEOW_AI_UPGRADE_PLAN.md
 !/docs/BOT_MEOWBIBI_ARCHITECTURE.md
 !/docs/BAO_CAO_CAP_NHAT.md
+!/docs/MEOWBIBI_FUNCTIONAL_SPEC.md
+!/docs/MEOWBIBI_DIAGRAMS.md
 
 # Local AI/code intelligence caches
 .pi-lens/cache/

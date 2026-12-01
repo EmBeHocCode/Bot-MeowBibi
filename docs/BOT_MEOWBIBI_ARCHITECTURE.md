@@ -1,13 +1,16 @@
 # Kiến trúc Bot-MeowBibi
 
-Mốc mô tả: 02/12/2026. Tài liệu phân biệt source kế thừa, phần tùy chỉnh và kết quả
-nghiệm thu giới hạn; không công bố secrets hay dữ liệu khách hàng.
+Mốc mô tả: 02/12/2026. Tài liệu mô tả thành phần kỹ thuật, liên kết với Vynx và
+phạm vi nghiệm thu; không công bố secrets hay dữ liệu khách hàng.
 
 ## 1. Ranh giới hệ thống
 
-Bot-MeowBibi là nhánh tích hợp của Basjoo cho VYNXCLOUD. Website PHP/MySQL là hệ
-thống nghiệp vụ độc lập. Backend AI không kết nối trực tiếp MySQL để tự quyết định
-quyền hoặc sửa đơn hàng. Không có việc thay toàn bộ Vynx bằng Basjoo.
+Bot-MeowBibi là phân hệ trợ lý thông minh liên kết với VYNXCLOUD. Website PHP/MySQL
+là hệ thống nghiệp vụ độc lập. Backend AI không kết nối trực tiếp MySQL để tự quyết
+định quyền hoặc sửa đơn hàng. Website và hệ thống AI trao đổi qua các contract riêng.
+
+Xem thêm [đặc tả chức năng](MEOWBIBI_FUNCTIONAL_SPEC.md) và
+[bộ sơ đồ chi tiết](MEOWBIBI_DIAGRAMS.md).
 
 | Thành phần | Trách nhiệm | Không được tự suy ra |
 | --- | --- | --- |
@@ -82,7 +85,7 @@ khiến exporter từ chối; phải kiểm quyền, nguồn, hạn dùng và t�
 
 ## 4. Knowledge và RAG
 
-Nền tảng kế thừa có pipeline tài liệu/URL, chunking, embedding và Qdrant. KB được
+MeowBibi có pipeline tài liệu/URL, chunking, embedding và Qdrant. KB được
 gắn với agent nhưng có vòng đời riêng; embedding config thuộc KB. Mỗi KB có collection
 riêng và dữ liệu được giới hạn theo workspace.
 
@@ -118,14 +121,14 @@ với snapshot public, cùng health và rollback trước phát hành.
 
 Giới hạn: không phải toàn bộ test repository; không chứng minh mọi tình huống đều
 đúng, không phải tải production, không phải nghiệm thu cpanel hoặc Gemini Function
-Calling trên Basjoo. Khách đã kiểm tra thủ công luồng hỗ trợ nhưng đây không phải
+Calling của bot. Khách đã kiểm tra thủ công luồng hỗ trợ nhưng đây không phải
 bộ kiểm định độc lập toàn diện.
 
 ## 7. Hướng phát triển chưa triển khai
 
 Ưu tiên tra cứu danh sách VPS và trạng thái của đúng chủ tài khoản, sau đó báo cáo
 admin theo quyền. Tái sử dụng facade/contract của Vynx nếu phù hợp. Meow-AI cũ có
-nền tảng tool TypeScript trong repository khác; không được coi nó là đã tích hợp Basjoo.
+nền tảng tool TypeScript trong repository khác; không được coi nó là đã tích hợp bản hiện hành.
 
 Một thao tác restart DEMO có xác nhận có thể là phạm vi demo tiếp theo sau khi
 được duyệt, có kiểm quyền, audit, chống lặp và xác minh kết quả. Chưa mở reinstall,
