@@ -125,7 +125,11 @@ temp/
 .worktrees/
 
 # Local planning docs
-/docs/
+# Keep the current upgrade plan; legacy documentation remains ignored.
+/docs/*
+!/docs/VYNX_MEOW_AI_UPGRADE_PLAN.md
+!/docs/BOT_MEOWBIBI_ARCHITECTURE.md
+!/docs/BAO_CAO_CAP_NHAT.md
 
 # Local AI/code intelligence caches
 .pi-lens/cache/
@@ -185,3 +189,16 @@ node_modules
 
 # Playwright HTML report is a per-run artifact
 tests/playwright-report/
+
+# Private runtime material must never enter the public fork.
+*.private.json
+.trial-login*
+*.db-journal
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm
+/backups/
+/deploy/trial/private/
+/deploy/trial/binding.json
+/deploy/trial/latest-status.json

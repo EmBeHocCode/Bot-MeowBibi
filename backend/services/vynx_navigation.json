@@ -1,0 +1,34 @@
+{
+  "origin": "https://vynxcloud.me",
+  "reviewed_at": "2026-12-01",
+  "paths": [
+    "/", "/cronjob", "/customer/affiliate", "/customer/balance", "/customer/deposit",
+    "/customer/history/cronjob", "/customer/history/hosting", "/customer/history/vps",
+    "/customer/invoice", "/customer/log", "/customer/notifications", "/customer/notifications#email-preferences",
+    "/customer/orders", "/customer/payments", "/customer/profile", "/customer/reviews",
+    "/customer/security", "/customer/security#account-2fa", "/customer/security#account-password",
+    "/customer/security#login-sessions", "/customer/ticket", "/deposit", "/forgot-password",
+    "/forum", "/forum#forum-chat", "/home", "/home?tab=hosting", "/home?tab=vps",
+    "/login", "/policies", "/policies/payment-refund", "/register", "/reviews"
+  ],
+  "shortcuts": {
+    "payment-refund": {"path": "/policies/payment-refund", "vi": "Thanh toán và hoàn tiền", "en": "Payment and refund policy"},
+    "support": {"path": "/customer/ticket", "vi": "Yêu cầu hỗ trợ", "en": "Support tickets"},
+    "vps-list": {"path": "/customer/history/vps", "vi": "VPS đã mua", "en": "Your VPS services"},
+    "vps-plans": {"path": "/home?tab=vps", "vi": "Gói Cloud VPS", "en": "Cloud VPS plans"},
+    "password-change": {"path": "/customer/security#account-password", "vi": "Đổi mật khẩu", "en": "Change password"},
+    "password-reset": {"path": "/forgot-password", "vi": "Quên mật khẩu", "en": "Reset password"},
+    "login": {"path": "/login", "vi": "Đăng nhập", "en": "Sign in"},
+    "policies": {"path": "/policies", "vi": "Chính sách", "en": "Policies"},
+    "hosting-plans": {"path": "/home?tab=hosting", "vi": "Gói Hosting", "en": "Hosting plans"},
+    "hosting-list": {"path": "/customer/history/hosting", "vi": "Hosting đã mua", "en": "Your Hosting services"},
+    "cronjob-list": {"path": "/customer/history/cronjob", "vi": "Cronjob đã mua", "en": "Your Cronjob services"},
+    "orders": {"path": "/customer/orders", "vi": "Đơn hàng", "en": "Your orders"},
+    "payments": {"path": "/customer/payments", "vi": "Lịch sử thanh toán", "en": "Payment history"},
+    "deposit": {"path": "/deposit", "vi": "Nạp tiền vào ví", "en": "Wallet deposit"},
+    "balance": {"path": "/customer/balance", "vi": "Lịch sử số dư", "en": "Balance history"},
+    "invoices": {"path": "/customer/invoice", "vi": "Hóa đơn", "en": "Invoices"},
+    "profile": {"path": "/customer/profile", "vi": "Hồ sơ tài khoản", "en": "Account profile"},
+    "security": {"path": "/customer/security", "vi": "Bảo mật tài khoản", "en": "Account security"}
+  }
+}

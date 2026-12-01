@@ -1,0 +1,21 @@
+[Unit]
+Description=Private Basjoo trial customer guide sync (no model calls)
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+User=ubuntu
+WorkingDirectory=/home/ubuntu/basjoo-trial/b3
+ExecStart=/usr/bin/python3 /home/ubuntu/basjoo-trial/b3/vynx_knowledge.py sync --directory /home/ubuntu/basjoo-trial/b3 --login /home/ubuntu/basjoo-trial/b3/.admin.private.json
+TimeoutStartSec=600
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/ubuntu/basjoo-trial/b3/state
+PrivateTmp=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CPUQuota=20%
+MemoryMax=192M

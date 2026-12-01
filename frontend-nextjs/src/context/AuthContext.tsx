@@ -181,7 +181,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 	 * explicitly so the toggle actually decides.
 	 */
 	const localeHeaders = useCallback(
-		() => ({ "Accept-Language": i18n?.language || "zh-CN" }),
+		() => ({ "Accept-Language": i18n?.language || "vi-VN" }),
 		[i18n?.language],
 	);
 
@@ -211,7 +211,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 		if (!response.ok) {
 			const message = await parseErrorResponse(response);
-			throw new Error(message || "注册失败");
+			throw new Error(message || t('errors.registerFailed'));
 		}
 
 		const data = await response.json();

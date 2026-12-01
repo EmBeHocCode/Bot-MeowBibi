@@ -16,7 +16,7 @@ import pytest
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 LOCALES_DIR = BACKEND_DIR / "i18n" / "locales"
-LOCALES = ("en_US", "zh_CN")
+LOCALES = ("en_US", "zh_CN", "vi_VN")
 
 EXISTING_PASSWORD = "testpassword123"  # conftest's test admin
 NEW_PASSWORD = "brandnew-password-456"
@@ -110,6 +110,18 @@ async def test_wrong_password_is_english_for_en_us(client):
 
     assert response.status_code == 400, response.text
     assert response.json()["detail"] == "Current password is incorrect"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("locale", ["vi", "vi-VN"])
+async def test_wrong_password_is_vietnamese_without_losing_accents(client, locale):
+    response = await client.post(
+        "/api/admin/me/password",
+        json={"current_password": "totally-wrong-123", "new_password": NEW_PASSWORD},
+        headers={"Accept-Language": locale},
+    )
+    assert response.status_code == 400
+    assert response.json()["detail"] == "Mật khẩu hiện tại chưa đúng."
 
 
 @pytest.mark.asyncio

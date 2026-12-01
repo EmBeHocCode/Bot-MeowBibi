@@ -42,19 +42,19 @@ describe("Auth language switcher (R4)", () => {
 	it("renders exactly the two abbreviations without a label", () => {
 		const { container } = renderAt("/login");
 
-		expect(container.textContent).toBe("ZHEN");
+		expect(container.textContent).toBe("VIEN");
 		expect(container.textContent).not.toMatch(/language/i);
 
 		const buttons = screen.getAllByRole("button");
 		expect(buttons).toHaveLength(2);
-		expect(buttons.map((button) => button.textContent)).toEqual(["ZH", "EN"]);
+		expect(buttons.map((button) => button.textContent)).toEqual(["VI", "EN"]);
 	});
 
 	it("keeps the descriptive accessible names", () => {
 		renderAt("/register");
 
-		expect(screen.getByRole("button", { name: "简体中文" })).toHaveTextContent(
-			"ZH",
+		expect(screen.getByRole("button", { name: "Tiếng Việt" })).toHaveTextContent(
+			"VI",
 		);
 		expect(screen.getByRole("button", { name: "English" })).toHaveTextContent(
 			"EN",
@@ -65,13 +65,13 @@ describe("Auth language switcher (R4)", () => {
 		renderAt("/login");
 
 		const en = screen.getByRole("button", { name: "English" });
-		const zh = screen.getByRole("button", { name: "简体中文" });
+		const zh = screen.getByRole("button", { name: "Tiếng Việt" });
 		expect(en).toHaveAttribute("aria-pressed", "true");
 		expect(en).toHaveAttribute("data-active", "true");
 		expect(zh).not.toHaveAttribute("data-active");
 
 		zh.click();
-		expect(i18nState.changeLanguage).toHaveBeenCalledWith("zh-CN");
+		expect(i18nState.changeLanguage).toHaveBeenCalledWith("vi-VN");
 	});
 
 	it("stays out of the authenticated app", () => {

@@ -1,0 +1,18 @@
+export const vietnameseWidgetText: Record<string, string> = {
+	title: 'Trợ lý AI', welcome: 'Chào bạn, mình có thể hỗ trợ gì cho bạn?',
+	sendFailed: 'Chưa gửi được tin nhắn. Bạn thử lại sau nhé.',
+	networkError: 'Không kết nối được mạng. Bạn kiểm tra kết nối nhé.',
+	takenOverNotice: 'Nhân viên đã tiếp nhận hội thoại. Bạn chờ phản hồi nhé.',
+	inputPlaceholder: 'Nhập câu hỏi...', messageTooLong: 'Tin nhắn quá dài (tối đa {{max}} ký tự).',
+	greetingBubble: 'Chào bạn, mình có thể hỗ trợ gì cho bạn?', newMessage: 'Tin nhắn mới', thinking: 'Đang suy nghĩ...',
+	references: 'Nguồn tham khảo', talkToHuman: 'Gặp nhân viên', continueWithAi: 'Tiếp tục với AI',
+	awayDefault: 'Hiện chưa có nhân viên trực. Bạn để lại lời nhắn để được hỗ trợ sau nhé.', closeWindow: 'Đóng',
+	humanNeedsSession: 'Bạn gửi tin nhắn trước rồi yêu cầu gặp nhân viên nhé.', humanFailed: 'Chưa kết nối được nhân viên. Bạn thử lại sau nhé.',
+	scriptedNotice: 'Trả lời từ câu hỏi thường gặp đã lưu', identityMismatch: 'Không xác minh được tài khoản. Bạn làm mới trang và đăng nhập lại nhé.',
+	identityRequired: 'Bạn đăng nhập trên trang này để bắt đầu trò chuyện nhé.', thumbUp: 'Hữu ích', thumbDown: 'Chưa hữu ích',
+	attachFile: 'Đính kèm tệp', attachmentTooMany: 'Bạn có thể đính kèm tối đa {{maxFiles}} tệp.', attachmentTooLarge: 'Mỗi tệp tối đa 5 MB.',
+	attachmentUploadFailed: 'Chưa tải được tệp. Bạn thử lại nhé.', attachmentRemove: 'Gỡ tệp đính kèm', prechatTitle: 'Trước khi bắt đầu',
+	prechatName: 'Tên', prechatEmail: 'Email', prechatSubmit: 'Bắt đầu trò chuyện', prechatSkip: 'Bỏ qua',
+	prechatNameRequired: 'Vui lòng nhập tên của bạn.', prechatEmailInvalid: 'Vui lòng nhập email hợp lệ.',
+	visitorMenu: 'Tùy chọn hội thoại', newChat: 'Hội thoại mới', endChat: 'Kết thúc hội thoại', endChatFailed: 'Chưa kết thúc được hội thoại. Bạn thử lại nhé.',
+};

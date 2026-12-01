@@ -1,6 +1,11 @@
 # AGENTS.md
 
 ## Scope
+This checkout is the Bot-MeowBibi fork of Basjoo for VYNXCLOUD. Read README.md for
+fork-specific status and docs/BOT_MEOWBIBI_ARCHITECTURE.md for the integration.
+Preserve upstream attribution/LICENSE and do not rename deployed Compose projects
+or volumes to match the GitHub repository name. Never publish runtime artifacts.
+
 This is the primary reference for AI coding agents (Pi, Claude, Cursor, Aider, etc.) working on the Basjoo repository. **Always read this file, CLAUDE.md, and relevant sections of README.md before starting any task.**
 
 ## Project overview

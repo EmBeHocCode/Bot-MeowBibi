@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily private Basjoo guide refresh, 04:20 Vietnam time
+
+[Timer]
+OnCalendar=*-*-* 21:20:00 UTC
+RandomizedDelaySec=300
+Persistent=true
+Unit=basjoo-vynx-guides.service
+
+[Install]
+WantedBy=timers.target

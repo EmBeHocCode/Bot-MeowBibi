@@ -618,6 +618,7 @@
       "languageDescription": "Choose the console language. Your choice is saved on this device.",
       "languageZh": "Chinese",
       "languageEn": "English",
+      "languageVi": "Tiếng Việt",
       "passwordSection": "Change password",
       "passwordDescription": "Update the sign-in password for this account. New passwords need at least 8 characters.",
       "currentPassword": "Current password",

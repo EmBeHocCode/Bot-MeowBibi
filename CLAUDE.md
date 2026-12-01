@@ -1,5 +1,9 @@
 # CLAUDE.md
 
+Fork identity: Bot-MeowBibi, derived from Basjoo for VYNXCLOUD. Current integration
+status and report guidance live in README.md and docs/BOT_MEOWBIBI_ARCHITECTURE.md.
+Keep the original license and existing deployment project/volume names intact.
+
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## Repo layout

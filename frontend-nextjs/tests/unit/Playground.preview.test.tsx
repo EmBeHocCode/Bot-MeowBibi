@@ -51,7 +51,7 @@ vi.mock("../../src/components/AdminLayout", () => ({
 }));
 
 vi.mock("../../src/components/AISettingsForm", () => ({
-	default: () => <div data-testid="ai-settings-form" />,
+	default: ({ agentId }: { agentId?: string }) => <div data-testid="ai-settings-form" data-agent-id={agentId} />,
 }));
 
 const mockedApi = vi.mocked(api);
@@ -100,6 +100,12 @@ beforeEach(() => {
 });
 
 describe("Playground previews (#44, #62, #66)", () => {
+	it("passes the route agent id before the header metadata request completes", () => {
+		mockedApi.getAgent.mockReturnValue(new Promise(() => {}));
+		renderPlayground();
+		expect(screen.getByTestId("ai-settings-form")).toHaveAttribute("data-agent-id", "agt_1");
+	});
+
 	it("sends preview: true on every streamed turn", async () => {
 		renderPlayground();
 

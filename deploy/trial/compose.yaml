@@ -1,0 +1,133 @@
+name: basjoo-trial
+
+x-runtime: &runtime
+  restart: "no"
+  cgroup_parent: basjoo-trial.slice
+  oom_score_adj: 500
+  networks: [trial]
+  logging:
+    driver: json-file
+    options:
+      max-size: "5m"
+      max-file: "2"
+
+services:
+  redis:
+    <<: *runtime
+    image: redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    command: [redis-server, --appendonly, "yes"]
+    mem_limit: 96m
+    memswap_limit: 128m
+    volumes: [redis-data:/data]
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  qdrant:
+    <<: *runtime
+    image: qdrant/qdrant:v1.20.2@sha256:d277592721d2e3b73f9b797b53cf05e6a5bb2134f6d13fdbda4ca51782afbcac
+    mem_limit: 384m
+    memswap_limit: 512m
+    volumes: [qdrant-data:/qdrant/storage]
+    healthcheck:
+      test: [CMD, bash, -lc, "exec 3<>/dev/tcp/localhost/6333; printf 'GET /readyz HTTP/1.1\\r\\nHost: localhost\\r\\n\\r\\n' >&3; timeout 5 grep -q '200 OK' <&3"]
+      interval: 15s
+      timeout: 6s
+      retries: 10
+
+  local-embed:
+    <<: *runtime
+    image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.8@sha256:8de25e75ce39617f17f2f6c77d60a4f75b65e779ed5005420eb1400072a15c1c
+    command: [--model-id, ibm-granite/granite-embedding-97m-multilingual-r2, --max-client-batch-size, "8", --auto-truncate, --max-batch-tokens, "1024"]
+    mem_limit: 1536m
+    memswap_limit: 1792m
+    environment:
+      OMP_NUM_THREADS: "1"
+      RAYON_NUM_THREADS: "1"
+    volumes: [embed-cache:/data]
+    healthcheck:
+      test: [CMD, bash, -lc, "exec 3<>/dev/tcp/localhost/80; printf 'GET /health HTTP/1.1\\r\\nHost: localhost\\r\\n\\r\\n' >&3; timeout 5 grep -q '200' <&3"]
+      interval: 20s
+      timeout: 6s
+      retries: 30
+      start_period: 120s
+
+  crawler:
+    <<: *runtime
+    image: basjoo-trial-crawler:b0-20261130
+    build:
+      context: ../../scrapling-service
+    mem_limit: 1024m
+    memswap_limit: 1280m
+    shm_size: 256m
+    environment:
+      SSRF_PROTECTION_ENABLED: "true"
+      CRAWL4AI_NO_CLOUD_NOTICE: "1"
+      OMP_NUM_THREADS: "1"
+    healthcheck:
+      test: [CMD, curl, -fsS, http://localhost:8001/health]
+      interval: 20s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
+
+  backend:
+    <<: *runtime
+    image: basjoo-trial-backend:b1-20261201
+    build:
+      context: ../../backend
+    mem_limit: 640m
+    memswap_limit: 768m
+    environment:
+      DATABASE_URL: sqlite:////app/data/basjoo.db
+      REDIS_URL: redis://redis:6379/0
+      QDRANT_URL: http://qdrant:6333
+      SCRAPLING_SERVICE_URL: http://crawler:8001
+      LOCAL_EMBEDDING_BASE_URL: http://local-embed:80/v1
+      LOCAL_EMBEDDING_MODEL: ibm-granite/granite-embedding-97m-multilingual-r2
+      SECRET_KEY_FILE: /app/data/.secret_key
+      ENCRYPTION_KEY_FILE: /app/data/.encryption_key
+      REQUIRE_SECRET_KEY: "true"
+      PUBLIC_BASE_URL: http://100.116.247.49:8085
+      ALLOWED_ORIGINS: http://100.116.247.49:8085
+      TRUSTED_PROXY_IPS: 172.16.0.0/12
+      SSRF_PROTECTION_ENABLED: "true"
+      LOG_LEVEL: INFO
+    volumes: [backend-data:/app/data]
+    depends_on:
+      redis: {condition: service_healthy}
+      qdrant: {condition: service_healthy}
+      crawler: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, curl, -fsS, http://localhost:8000/health]
+      interval: 15s
+      timeout: 5s
+      retries: 15
+      start_period: 40s
+
+  web:
+    <<: *runtime
+    image: basjoo-trial-web:b2-20261201
+    build:
+      context: ./web
+    mem_limit: 96m
+    memswap_limit: 128m
+    ports: ["100.116.247.49:8085:8080"]
+    depends_on:
+      backend: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, wget, -qO-, http://127.0.0.1:8080/health]
+      interval: 20s
+      timeout: 5s
+      retries: 10
+
+networks:
+  trial:
+
+volumes:
+  backend-data:
+  redis-data:
+  qdrant-data:
+  embed-cache:

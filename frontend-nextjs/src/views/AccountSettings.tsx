@@ -14,9 +14,10 @@ import {
 } from '../services/api';
 import type { Macro } from '../services/api';
 import { useIsMobile } from '../hooks/useMediaQuery';
+import type { ConsoleLanguage } from '../i18n/language';
 
-const LANGUAGES: Array<{ code: 'zh-CN' | 'en-US'; short: string; labelKey: string }> = [
-  { code: 'zh-CN', short: 'ZH', labelKey: 'settings.account.languageZh' },
+const LANGUAGES: Array<{ code: ConsoleLanguage; short: string; labelKey: string }> = [
+  { code: 'vi-VN', short: 'VI', labelKey: 'settings.account.languageVi' },
   { code: 'en-US', short: 'EN', labelKey: 'settings.account.languageEn' },
 ];
 
@@ -135,7 +136,7 @@ export default function AccountSettings() {
     }
   };
 
-  const handleLanguageChange = (code: 'zh-CN' | 'en-US') => {
+  const handleLanguageChange = (code: ConsoleLanguage) => {
     // The i18n instance persists the choice in localStorage under
     // `basjoo_locale`, so no extra persistence is needed here.
     void i18n.changeLanguage(code);

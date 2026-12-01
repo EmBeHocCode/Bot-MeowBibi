@@ -130,6 +130,13 @@ from services.transcript_service import (
     smtp_is_configured,
 )
 from i18n.core import _, get_locale_from_request
+from services.reply_guidance import (
+    build_kb_background, build_followup_guidance,
+    build_customer_retrieval_query, build_customer_support_guidance,
+    needs_customer_catalog,
+)
+from services.vynx_navigation import build_navigation_guidance, enabled_for_agent, finalize_reply, reply_locale
+from services.vynx_catalog import CustomerCatalog, load_customer_catalog
 from services.spam_check import screen_answered_turn
 from services.webhook_service import enqueue_webhook
 from services.visitor_identity import (
@@ -1218,6 +1225,7 @@ async def prepare_chat_request(
     agent_max_tokens = DEFAULT_AGENT_MAX_TOKENS
     agent_system_prompt = agent.system_prompt
     agent_enable_context = agent.enable_context
+    vynx_reply_guard = enabled_for_agent(settings.vynx_customer_navigation_agent_ids, agent_id)
     agent_api_key = get_agent_plaintext_keys(agent)
     agent_rate_limit_per_minute = agent.rate_limit_per_minute
     agent_restricted_reply = agent.restricted_reply
@@ -1377,13 +1385,18 @@ async def prepare_chat_request(
     history_result = await db.execute(
         select(ChatMessage)
         .where(ChatMessage.session_id == session.id)
-        .order_by(ChatMessage.created_at.desc())
+        # SQLite timestamps can tie within a turn; IDs keep user/assistant order
+        # stable before reversing the newest ten messages into prompt history.
+        .order_by(ChatMessage.created_at.desc(), ChatMessage.id.desc())
         .limit(10)
     )
     history_messages = history_result.scalars().all()
     conversation_history = [
         {"role": msg.role, "content": msg.content} for msg in reversed(history_messages)
     ]
+    active_history = conversation_history if agent_enable_context else []
+    retrieval_query = (build_customer_retrieval_query(request.message, active_history)
+                       if vynx_reply_guard else request.message)
 
     params = request.params or {}
     temperature = params.get("temperature", agent_temperature)
@@ -1443,7 +1456,7 @@ async def prepare_chat_request(
             # Pass agent's similarity_threshold for proper RRF-style scoring
             kb_results = await kb_retriever.retrieve(
                 agent_id=agent_id,
-                query=request.message,
+                query=retrieval_query,
                 top_k=agent_top_k or 5,
                 threshold=agent_similarity_threshold,
             )
@@ -1457,9 +1470,9 @@ async def prepare_chat_request(
                     text_content = r['text']
                     # Format: [来源N] 内容 (URL在末尾供AI参考)
                     if source_url:
-                        texts.append(f"[来源{i}] {text_content}\n(来源: {source_title}, URL: {source_url})")
+                        texts.append(f"[Source {i}] {text_content}\n(Source: {source_title}, URL: {source_url})")
                     else:
-                        texts.append(f"[来源{i}] {text_content}\n(来源: {source_title})")
+                        texts.append(f"[Source {i}] {text_content}\n(Source: {source_title})")
                 kb_context = "\n\n".join(texts)
                 # Build sources list for SSE event
                 for r in kb_results:
@@ -1511,6 +1524,14 @@ async def prepare_chat_request(
     context_after_block = build_page_context_block(
         getattr(request, "context_after", None), PAGE_CONTEXT_AFTER_HEADER
     )
+    customer_catalog = None
+    if vynx_reply_guard:
+        customer_catalog = CustomerCatalog()
+        if needs_customer_catalog(request.message, active_history):
+            customer_catalog = await asyncio.to_thread(
+                load_customer_catalog, settings.vynx_customer_catalog_file,
+                agent_id, agent.workspace_id,
+            )
 
     def _build_system_content() -> str:
         """Prompt layers in their frozen order: Q&A → fixed facts → KB chunks."""
@@ -1524,12 +1545,8 @@ async def prepare_chat_request(
         if facts_block:
             content += f"\n\n{facts_block}"
         if kb_context:
-            content += (
-                f"\n\n以下是相关背景资料：\n\n{kb_context}\n\n请基于以上资料回答用户问题。"
-                "\n\n引用说明：回答时请使用 [标题](#source-N) 格式引用来源，其中N为来源序号。"
-                "例如：根据 [Petking官网](#source-1)，我们的产品..."
-            )
-        elif not qa_block and not facts_block:
+            content += build_kb_background(kb_context)
+        elif not qa_block and not facts_block and not vynx_reply_guard:
             # Only when EVERY layer is empty: today's exact sentence.
             content += (
                 "\n\n[No relevant information found in the knowledge base. "
@@ -1543,6 +1560,14 @@ async def prepare_chat_request(
         # #40: and the second slot lands AFTER the retrieval results.
         if context_after_block:
             content += f"\n\n{context_after_block}"
+        content += build_followup_guidance(active_history)
+        if vynx_reply_guard:
+            content += build_navigation_guidance()
+            content += customer_catalog.prompt_block()
+            content += build_customer_support_guidance(
+                reply_locale(request.message, request.locale),
+                catalog_available=customer_catalog.available,
+            )
         if procedure_block:
             content += f"\n\n{procedure_block}"
         # The prompt ends here (#64): escalation_rules was retired as a prompt
@@ -1581,6 +1606,9 @@ async def prepare_chat_request(
         "session": session,
         "workspace_id": agent.workspace_id,
         "use_mock_llm": use_mock_llm,
+        "vynx_reply_guard": vynx_reply_guard,
+        "vynx_catalog": customer_catalog,
+        "vynx_reply_locale": reply_locale(request.message, request.locale),
         "llm": llm,
         "messages": messages,
         # A preview turn is the operator testing in the Playground (#66).
@@ -1947,6 +1975,9 @@ async def chat(
         temperature = chat_context["temperature"]
         max_tokens = chat_context["max_tokens"]
         use_mock_llm = chat_context["use_mock_llm"]
+        vynx_reply_guard = chat_context.get("vynx_reply_guard", False)
+        vynx_reply_locale = chat_context.get("vynx_reply_locale", request.locale)
+        customer_catalog = chat_context.get("vynx_catalog")
         retrieval_scores = chat_context.get("retrieval_scores") or {}
 
         # Restricted reply config for graceful LLM failure fallback
@@ -1975,6 +2006,8 @@ async def chat(
             DEFAULT_RESTRICTED_REPLY,
         )
         fallback = fallback_turn["reply"]
+        if vynx_reply_guard:
+            fallback = finalize_reply(fallback, vynx_reply_locale, customer_catalog).text
         fallback_mode_value = fallback_turn["mode"]
         usage = None
         async with database.AsyncSessionLocal() as persist_db:
@@ -2028,6 +2061,12 @@ async def chat(
         reply = empty_turn["reply"]
     else:
         empty_turn = None
+    if vynx_reply_guard:
+        decision = finalize_reply(reply, vynx_reply_locale, customer_catalog)
+        reply = decision.text
+        if decision.blocked:
+            logger.warning("Vynx reply navigation rejected; serving reviewed fallback")
+            empty_turn = {"mode": SCRIPTED_MODE, "matched_by": None}
     real_usage = llm.get_last_usage()
     if real_usage:
         logger.info("chat usage from provider: %s", real_usage)
@@ -2035,7 +2074,9 @@ async def chat(
         logger.info(
             "chat usage: provider returned None, using character-length fallback"
         )
-    usage = real_usage or build_chat_usage(messages, reply, use_mock_llm)
+    usage = real_usage or build_chat_usage(
+        messages, "".join(reply_parts) if vynx_reply_guard else reply, use_mock_llm
+    )
 
     # Phase 3: Persistence with fresh DB session
     async with database.AsyncSessionLocal() as persist_db:
@@ -2196,6 +2237,9 @@ async def chat_stream(
                 temperature = chat_context["temperature"]
                 max_tokens = chat_context["max_tokens"]
                 use_mock_llm = chat_context["use_mock_llm"]
+                vynx_reply_guard = chat_context.get("vynx_reply_guard", False)
+                vynx_reply_locale = chat_context.get("vynx_reply_locale", request.locale)
+                customer_catalog = chat_context.get("vynx_catalog")
                 retrieval_scores = chat_context.get("retrieval_scores") or {}
 
                 # Restricted reply config for graceful LLM failure fallback
@@ -2233,6 +2277,8 @@ async def chat_stream(
         # *waiting* without cancelling the stream (a cancelled `__anext__`
         # silently truncates the reply to the restricted fallback).
         pending_next = None
+        stream_iter = None
+        buffered_bytes = 0
         try:
             stream_create_start = time.monotonic()
             stream_iter = llm.chat_completion(
@@ -2262,6 +2308,8 @@ async def chat_stream(
                         DEFAULT_RESTRICTED_REPLY,
                     )
                     fallback = timeout_turn["reply"]
+                    if vynx_reply_guard:
+                        fallback = finalize_reply(fallback, vynx_reply_locale, customer_catalog).text
                     yield sse_event("content", {"content": fallback})
                     yield sse_event(
                         "done",
@@ -2279,7 +2327,7 @@ async def chat_stream(
                 if pending_next is None:
                     pending_next = asyncio.ensure_future(stream_iter.__anext__())
                 done, _pending = await asyncio.wait(
-                    {pending_next}, timeout=STREAM_FIRST_TOKEN_TIMEOUT_SECONDS
+                    {pending_next}, timeout=min(STREAM_FIRST_TOKEN_TIMEOUT_SECONDS, max(0.001, STREAM_MAX_DURATION_SECONDS - elapsed))
                 )
                 if not done:
                     # Keepalive only: the same task is awaited again next round.
@@ -2298,6 +2346,10 @@ async def chat_stream(
                 pending_next = None
 
                 reply_parts.append(chunk)
+                if vynx_reply_guard:
+                    buffered_bytes += len(chunk.encode('utf-8'))
+                    if buffered_bytes > 65536:
+                        raise ValueError("Guarded reply exceeds response buffer limit")
                 if not content_started and chunk.strip():
                     content_started = True
                     if not first_token_logged:
@@ -2309,9 +2361,10 @@ async def chat_stream(
                             (time.monotonic() - stream_start) * 1000,
                             (time.monotonic() - request_start) * 1000,
                         )
-                    if thinking_started:
+                    if thinking_started and not vynx_reply_guard:
                         yield sse_event("thinking_done", {})
-                yield sse_event("content", {"content": chunk})
+                if not vynx_reply_guard:
+                    yield sse_event("content", {"content": chunk})
                 await asyncio.sleep(0)
         except asyncio.CancelledError:
             # Client disconnect is the only path allowed to cancel the read.
@@ -2330,6 +2383,8 @@ async def chat_stream(
                 DEFAULT_RESTRICTED_REPLY,
             )
             fallback = error_turn["reply"]
+            if vynx_reply_guard:
+                fallback = finalize_reply(fallback, vynx_reply_locale, customer_catalog).text
             yield sse_event("content", {"content": fallback})
             yield sse_event(
                 "done",
@@ -2344,8 +2399,15 @@ async def chat_stream(
             )
             return
         finally:
-            if pending_next is not None and not pending_next.done():
-                pending_next.cancel()
+            if pending_next is not None:
+                if not pending_next.done():
+                    pending_next.cancel()
+                await asyncio.gather(pending_next, return_exceptions=True)
+            if stream_iter is not None and hasattr(stream_iter, 'aclose'):
+                try:
+                    await stream_iter.aclose()
+                except Exception:
+                    logger.warning("Provider stream cleanup did not complete")
 
         reply = replace_source_placeholders("".join(reply_parts), sources)
         # #60: whitespace-only output is a failed answer; the keyword path gets
@@ -2362,6 +2424,18 @@ async def chat_stream(
                 DEFAULT_EMPTY_ANSWER_REPLY,
             )
             reply = empty_stream_turn["reply"]
+            if not vynx_reply_guard:
+                yield sse_event("content", {"content": reply})
+        if vynx_reply_guard:
+            # Do not emit model chunks until the COMPLETE reply is checked. This
+            # also keeps saved messages and visible short-link text identical.
+            decision = finalize_reply(reply, vynx_reply_locale, customer_catalog)
+            reply = decision.text
+            if decision.blocked:
+                logger.warning("Vynx reply navigation rejected; serving reviewed fallback")
+                empty_stream_turn = {"mode": SCRIPTED_MODE, "matched_by": None}
+            if thinking_started:
+                yield sse_event("thinking_done", {})
             yield sse_event("content", {"content": reply})
         real_usage = llm.get_last_usage()
         if real_usage:
@@ -2370,7 +2444,9 @@ async def chat_stream(
             logger.info(
                 "chat stream usage: provider returned None, using character-length fallback"
             )
-        usage = real_usage or build_chat_usage(messages, reply, use_mock_llm)
+        usage = real_usage or build_chat_usage(
+            messages, "".join(reply_parts) if vynx_reply_guard else reply, use_mock_llm
+        )
 
         # Phase 3: Persistence with fresh DB session
         async with database.AsyncSessionLocal() as persist_db:

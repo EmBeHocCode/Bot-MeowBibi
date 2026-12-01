@@ -32,6 +32,7 @@ class _FakeChatCompletions:
 
 class _FakeAsyncOpenAI:
     def __init__(self, *args, **kwargs):
+        self.constructor_options = kwargs
         self.chat = types.SimpleNamespace(completions=_FakeChatCompletions())
 
 
@@ -334,3 +335,26 @@ def test_agent_with_real_api_key_returns_real_provider_without_network(monkeypat
     assert isinstance(service, OpenAIProvider)
     assert not isinstance(service, MockLLMService)
     assert service.model == "kimi-k3"
+
+
+@pytest.mark.parametrize('provider', [OpenAIProvider, OpenAINativeProvider])
+def test_sdk_retries_do_not_multiply_the_application_attempt_budget(monkeypatch, provider):
+    monkeypatch.setitem(sys.modules, 'openai', types.SimpleNamespace(AsyncOpenAI=_FakeAsyncOpenAI))
+    client = provider(api_key='synthetic-not-a-key', model='test-model').client
+    assert client.constructor_options['max_retries'] == 0
+
+
+@pytest.mark.asyncio
+async def test_transient_failure_uses_exactly_the_configured_application_attempts(monkeypatch):
+    from services import llm_service
+    monkeypatch.setattr(llm_service.settings, 'llm_retry_attempts', 3)
+    monkeypatch.setattr(llm_service.settings, 'llm_retry_base_delay_seconds', 0)
+    monkeypatch.setattr(llm_service.settings, 'llm_retry_max_delay_seconds', 0)
+    monkeypatch.setattr(llm_service.random, 'uniform', lambda *_: 0)
+    calls = []
+    async def unavailable():
+        calls.append(1)
+        raise llm_service.ProviderUnavailableError('synthetic timeout')
+    with pytest.raises(llm_service.ProviderUnavailableError):
+        await llm_service.retry_llm_operation('offline fixture', unavailable)
+    assert len(calls) == 3

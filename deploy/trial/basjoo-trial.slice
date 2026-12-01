@@ -1,0 +1,10 @@
+[Unit]
+Description=Resource budget for the isolated Basjoo trial
+
+[Slice]
+CPUQuota=100%
+CPUWeight=20
+MemoryHigh=2600M
+MemoryMax=3000M
+MemorySwapMax=768M
+IOWeight=50

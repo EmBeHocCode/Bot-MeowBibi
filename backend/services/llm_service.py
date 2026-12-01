@@ -379,6 +379,8 @@ class OpenAIProvider(BaseLLMService):
             api_key=api_key,
             base_url=base_url,
             timeout=timeout,
+            # retry_llm_operation owns the attempt budget; SDK retries multiply it.
+            max_retries=0,
         )
 
     async def chat_completion(
@@ -498,6 +500,7 @@ class OpenAINativeProvider(BaseLLMService):
             api_key=api_key,
             base_url=self.OPENAI_BASE_URL,
             timeout=timeout,
+            max_retries=0,
         )
 
     async def chat_completion(

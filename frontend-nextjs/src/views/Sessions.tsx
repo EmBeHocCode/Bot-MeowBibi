@@ -13,6 +13,7 @@ import { WS_BASE_URL } from '../lib/env'
 import { api, substituteMacroVariables } from '../services/api'
 import type { Macro } from '../services/api'
 import { formatAssistantMessageContent } from '../utils/citations'
+import { formatChatTime } from '../utils/chatTime'
 
 interface Session {
   id: string
@@ -513,16 +514,6 @@ export default function Sessions() {
     }
   }
 
-  const formatTime = (dateString: string) => {
-    const date = new Date(dateString)
-    return date.toLocaleString(undefined, {
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    })
-  }
-
   /**
    * Revise answer (issue item 4): the operator's correction is posted as a
    * curated pair on the agent's bound KB, so the *next* identical question is
@@ -866,7 +857,7 @@ export default function Sessions() {
                             <span className={statusBadgeClass(session.status)}>
                               {statusLabel(session.status)}
                             </span>
-                            <span>{formatTime(session.updated_at || session.created_at)}</span>
+                            <span>{formatChatTime(session.updated_at || session.created_at)}</span>
                           </span>
                         </button>
                       </li>
@@ -1290,7 +1281,7 @@ export default function Sessions() {
                                     color: 'var(--fg-dim)',
                                   }}
                                 >
-                                  {formatTime(msg.created_at)}
+                                  {formatChatTime(msg.created_at)}
                                 </span>
                                 {/* #42: a weak answer carries its own percentage, in mono so the
                                  * column of scores lines up. NULL means "no retrieval signal"

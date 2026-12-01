@@ -2,16 +2,13 @@
 
 import { useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { consoleLanguages } from '../i18n/language';
 
 /**
  * Two abbreviations, no label (R4). The visible text is the short code; the
- * accessible name stays the full language name, so `ZH` is not announced as
- * "Z H" and a screen-reader user still gets 简体中文 / English.
+ * accessible name stays the full language name: Tiếng Việt / English.
  */
-const languages = [
-	{ code: "zh-CN", short: "ZH", label: "简体中文" },
-	{ code: "en-US", short: "EN", label: "English" },
-];
+const languages = consoleLanguages;
 
 export function AuthLanguageSwitcher() {
 	const { i18n } = useTranslation("auth");

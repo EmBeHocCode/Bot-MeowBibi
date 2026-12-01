@@ -14,7 +14,7 @@
 <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"></a>
 </p>
 
-<p align="center"><a href="README.md">English</a> | 简体中文</p>
+<p align="center"><a href="README.md">Tiếng Việt</a> | <a href="README.upstream.md">English</a> | 简体中文</p>
 
 Basjoo 是一个可自托管的开源 AI 客服平台：把网站和一批文档变成一个可以嵌到任何页面的客服智能体，并配一套后台来运营它——数据看板、会话记录墙、人工接管、问答索引、留资线索，全都在你自己的一台机器上。
 

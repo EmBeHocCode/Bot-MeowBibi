@@ -2,6 +2,7 @@
  * API Service for v1 Endpoints
  */
 import { API_BASE_URL } from "../lib/env";
+import { getConsoleLanguage } from '../i18n/language';
 
 export interface ChatRequest {
 	agent_id: string;
@@ -905,7 +906,7 @@ class APIService {
 	}
 
 	private getLocale(): string {
-		return localStorage.getItem("basjoo_locale") || "zh-CN";
+		return getConsoleLanguage();
 	}
 
 	private getStreamBaseUrl(): string {

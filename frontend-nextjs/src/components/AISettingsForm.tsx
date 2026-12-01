@@ -73,6 +73,7 @@ export default function AISettingsForm({
 	const [selectedPersona, setSelectedPersona] = useState<PersonaType>("custom");
 	const saveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 	const suppressAutoSaveRef = useRef(true);
+	const fetchRequestRef = useRef(0);
 
 	const [formData, setFormData] = useState({
 		system_prompt: "",
@@ -94,9 +95,13 @@ export default function AISettingsForm({
 	const [personaError, setPersonaError] = useState(false);
 
 	useEffect(() => {
-		fetchAgent();
+		void fetchAgent();
+		return () => {
+			fetchRequestRef.current += 1;
+			if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
+		};
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [refreshSignal]);
+	}, [agentId, refreshSignal]);
 
 	useEffect(() => {
 		return () => {
@@ -118,12 +123,15 @@ export default function AISettingsForm({
 	}, [saving, onSaveBusyChange]);
 
 	const fetchAgent = async () => {
+		const requestId = ++fetchRequestRef.current;
 		try {
 			setLoading(true);
 			setError(null);
 			const agentData = agentId
 				? await api.getAgent(agentId)
 				: await api.getDefaultAgent();
+			// A route change must not be overwritten by the previous agent's response.
+			if (requestId !== fetchRequestRef.current) return;
 			suppressAutoSaveRef.current = true;
 			setAgent(agentData);
 
@@ -153,9 +161,11 @@ export default function AISettingsForm({
 				fallback_mode: readFallbackMode(agentData.fallback_mode),
 			});
 		} catch (err) {
-			setError(err instanceof Error ? err.message : t("errors.loadFailed"));
+			if (requestId === fetchRequestRef.current) {
+				setError(err instanceof Error ? err.message : t("errors.loadFailed"));
+			}
 		} finally {
-			setLoading(false);
+			if (requestId === fetchRequestRef.current) setLoading(false);
 		}
 	};
 

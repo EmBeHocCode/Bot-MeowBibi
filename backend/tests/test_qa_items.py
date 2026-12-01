@@ -108,7 +108,7 @@ async def test_qa_hit_outranks_contradicting_kb_chunk(
     content = await _system_content(default_agent_id, QUESTION)
     assert KB_CONTRADICTION in content, "the KB chunk is still present"
     assert ANSWER in content
-    assert content.index(ANSWER) < content.index("[来源1]"), (
+    assert content.index(ANSWER) < content.index("[Source 1]"), (
         "the curated answer must be stated before the contradicting chunk"
     )
 

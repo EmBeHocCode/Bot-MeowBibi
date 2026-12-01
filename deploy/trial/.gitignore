@@ -1,0 +1,10 @@
+bundle/
+*.tgz
+*.png
+smoke-result.json
+artifacts/
+.tools/
+vendor/
+*.tar
+*.zip
+*.private.json

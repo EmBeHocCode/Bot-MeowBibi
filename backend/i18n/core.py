@@ -9,7 +9,7 @@ from fastapi import Request
 from starlette.middleware.base import BaseHTTPMiddleware
 
 # gettext 当前仅提供这些后台/认证翻译目录
-SUPPORTED_LOCALES = ['zh-CN', 'en-US']
+SUPPORTED_LOCALES = ['zh-CN', 'en-US', 'vi-VN']
 DEFAULT_LOCALE = 'zh-CN'
 RUNTIME_FALLBACK_LOCALES = ('en-US', 'zh-CN')
 
@@ -22,6 +22,7 @@ _normalized_locale_cache: dict[str, str] = {}
 _locale_fallback_cache: dict[str, list[str]] = {}
 
 _LOCALE_ALIAS_MAP = {
+    'vi': 'vi-VN',
     'en': 'en-US',
     'fr': 'fr-FR',
     'ja': 'ja-JP',

@@ -82,10 +82,10 @@ async def test_fixed_facts_outrank_a_contradicting_chunk_and_come_before_it(
     content = await _system_content(default_agent_id)
     assert CONTRADICTING_CHUNK in content
     assert FACT_ONE in content
-    assert content.index(FACT_ONE) < content.index("[来源1]"), (
+    assert content.index(FACT_ONE) < content.index("[Source 1]"), (
         "fixed facts sit above the retrieved chunks"
     )
-    assert content.index(HEADER) < content.index("以下是相关背景资料：")
+    assert content.index(HEADER) < content.index("Relevant background material")
 
 @pytest.mark.asyncio
 async def test_fixed_facts_are_capped_at_six_passages(default_agent_id, fake_qa_index):

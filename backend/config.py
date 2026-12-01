@@ -162,6 +162,12 @@ class Settings(BaseSettings):
     embedding_cache_max_entries: int = 1000
     embedding_cache_trim_count: int = 200
 
+    # Empty keeps existing agents/streaming unchanged. Enable only after trial
+    # acceptance with exact agt_<12 hex> IDs, not a prompt or caller-supplied role.
+    vynx_customer_navigation_agent_ids: str = ""
+    # Optional server-only read-only mount, never a URL or a ChatRequest field.
+    vynx_customer_catalog_file: str = ""
+
     # CORS 配置
     # 生产环境建议配置具体域名，例如 "https://example.com,https://app.example.com"
     # 使用 * 允许所有来源，适用于公开的无凭证接口
@@ -222,6 +228,9 @@ class Settings(BaseSettings):
     smtp_use_tls: str = "true"
 
     def model_post_init(self, __context) -> None:
+        navigation_agents = [value.strip() for value in self.vynx_customer_navigation_agent_ids.split(',') if value.strip()]
+        if any(not _is_valid_agent_id(value) for value in navigation_agents):
+            raise ValueError('Invalid Vynx navigation agent list')
         secret_key_file = self.secret_key_file.strip() or "/app/data/.secret_key"
         object.__setattr__(self, "secret_key_file", secret_key_file)
 

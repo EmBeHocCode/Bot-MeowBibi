@@ -9,6 +9,7 @@ import { Icon } from "./Icon";
 import type { IconName } from "./Icon";
 
 import { useIsMobile } from "../hooks/useMediaQuery";
+import { ConsoleLanguageSelect } from './ConsoleLanguageSelect';
 
 interface AdminLayoutProps {
 	children: ReactNode;
@@ -443,6 +444,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
 			 * ghost button inside the same card, below a hairline separator, so the
 			 * two read as one grouped unit and the action stays reachable. */}
 			<div className="sidebar-user-card">
+				<ConsoleLanguageSelect />
 				<div className="sidebar-user-account">
 					<div
 						style={{

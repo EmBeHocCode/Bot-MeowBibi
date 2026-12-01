@@ -1,0 +1,91 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: vi_VN\n"
+
+msgid "Invalid credentials"
+msgstr "Thông tin đăng nhập chưa đúng. Vui lòng kiểm tra email và mật khẩu."
+
+msgid "Not logged in"
+msgstr "Vui lòng đăng nhập trước."
+
+msgid "Session expired, please log in again"
+msgstr "Phiên đã hết hạn. Vui lòng đăng nhập lại."
+
+msgid "User not found"
+msgstr "Không tìm thấy người dùng."
+
+msgid "Account has been deactivated"
+msgstr "Tài khoản đã bị vô hiệu hóa."
+
+msgid "Invalid email or password"
+msgstr "Email hoặc mật khẩu chưa đúng."
+
+msgid "Email already registered"
+msgstr "Email này đã được đăng ký."
+
+msgid "Current password is incorrect"
+msgstr "Mật khẩu hiện tại chưa đúng."
+
+msgid "Password too short"
+msgstr "Mật khẩu cần ít nhất 8 ký tự."
+
+msgid "System already has an administrator"
+msgstr "Hệ thống đã có quản trị viên. Vui lòng liên hệ quản trị viên hiện tại để quản lý tài khoản."
+
+msgid "Agent not found"
+msgstr "Không tìm thấy trợ lý."
+
+msgid "URL fetching failed"
+msgstr "Không tải được nội dung URL."
+
+msgid "Index rebuild failed"
+msgstr "Không lập lại được chỉ mục."
+
+msgid "Operation successful"
+msgstr "Thao tác thành công."
+
+msgid "URL added successfully"
+msgstr "Đã thêm URL."
+
+msgid "QA item imported successfully"
+msgstr "Đã nhập hỏi đáp."
+
+msgid "QA item updated successfully"
+msgstr "Đã cập nhật hỏi đáp."
+
+msgid "QA item deleted successfully"
+msgstr "Đã xóa hỏi đáp."
+
+msgid "Too many login attempts. Please try again later."
+msgstr "Đã thử đăng nhập nhiều lần. Vui lòng thử lại sau."
+
+msgid "Request body too large"
+msgstr "Nội dung yêu cầu vượt quá kích thước cho phép."
+
+msgid "Document processing failed. Please upload a valid, readable document and try again."
+msgstr "Không xử lý được tài liệu. Vui lòng tải tài liệu hợp lệ, có thể đọc được và thử lại."
+
+msgid "File content could not be read. Please upload a valid text document encoded as UTF-8."
+msgstr "Không đọc được tệp. Vui lòng tải tài liệu văn bản hợp lệ với mã hóa UTF-8."
+
+msgid "No readable text could be found. Please upload a document that contains readable text."
+msgstr "Không tìm thấy văn bản có thể đọc. Vui lòng tải tài liệu có nội dung văn bản."
+
+msgid "File content does not match the selected document type. Please upload a valid, readable document."
+msgstr "Nội dung tệp không khớp loại tài liệu đã chọn. Vui lòng tải tài liệu hợp lệ."
+
+msgid "SMTP is not configured"
+msgstr "Chưa cấu hình SMTP."
+
+msgid "Could not send the transcript email"
+msgstr "Chưa gửi được email lịch sử hội thoại."
+
+msgid "Transcript sent"
+msgstr "Đã gửi lịch sử hội thoại."
+
+msgid "Transcript was already sent"
+msgstr "Lịch sử hội thoại đã được gửi trước đó."
+
+msgid "This session has no contact email"
+msgstr "Hội thoại này chưa có email liên hệ."

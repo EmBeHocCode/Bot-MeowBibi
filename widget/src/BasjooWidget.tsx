@@ -12,6 +12,7 @@
  */
 
 import { DEFAULT_ACCENT, resolveTheme } from './theme';
+import { vietnameseWidgetText } from './locales/vi';
 
 interface WidgetConfig {
   agentId: string;
@@ -651,12 +652,16 @@ class BasjooWidget {
       apiBase,
       themeColor: config.themeColor || '',
       logoUrl: config.logoUrl || buildDefaultLogoUrl(apiBase),
-      title: config.title || 'AI助手',
-      welcomeMessage: config.welcomeMessage || '你好！有什么可以帮助您的吗？',
+      title: config.title || 'AI Assistant',
+      welcomeMessage: config.welcomeMessage || 'Hello! How can I help you?',
       language: config.language || 'auto',
       position: config.position || 'right',
       theme: config.theme || 'auto',
     };
+    if (this.getRequestLocale().toLowerCase().startsWith('vi')) {
+      if (!this.hasTitleOverride) this.config.title = vietnameseWidgetText.title;
+      if (!this.hasWelcomeMessageOverride) this.config.welcomeMessage = vietnameseWidgetText.welcome;
+    }
 
     this.STORAGE_KEY = `basjoo_session_${this.config.agentId}`;
     this.openStateStorageKey = `${OPEN_STATE_KEY_PREFIX}${this.config.agentId}`;
@@ -938,10 +943,13 @@ class BasjooWidget {
       // (spec contract C1) — never a second hand-picked brand colour.
       this.config.themeColor = this.config.themeColor || data.widget_color || DEFAULT_ACCENT
       if (!this.hasTitleOverride) {
-        this.config.title = data.widget_title || 'AI助手'
+        this.config.title = data.widget_title && !['AI助手', 'AI 客服'].includes(data.widget_title)
+          ? data.widget_title : this.getRequestLocale().toLowerCase().startsWith('vi') ? vietnameseWidgetText.title : 'AI Assistant'
       }
       if (!this.hasWelcomeMessageOverride) {
-        this.config.welcomeMessage = data.welcome_message || '你好！有什么可以帮助您的吗？'
+        const factoryWelcomes = ['你好！有什么可以帮助您的吗？', '您好！我是Basjoo助手，有什么可以帮您的吗？'];
+        this.config.welcomeMessage = data.welcome_message && !factoryWelcomes.includes(data.welcome_message)
+          ? data.welcome_message : this.getRequestLocale().toLowerCase().startsWith('vi') ? vietnameseWidgetText.welcome : 'Hello! How can I help you?'
       }
       // #43: the server decides `online` on every request; a config with no
       // business hours answers `true`, which is today's behaviour.
@@ -3582,7 +3590,8 @@ class BasjooWidget {
       return this.config.language
     }
 
-    return navigator.language || 'en-US'
+    const pageLanguage = document.documentElement.lang;
+    return /^(vi|en)(-|$)/i.test(pageLanguage) ? pageLanguage : navigator.language || 'en-US'
   }
 
   /**
@@ -3633,6 +3642,11 @@ class BasjooWidget {
     };
 
     const locale = this.getRequestLocale().toLowerCase()
+    if (locale.startsWith('vi') && vietnameseWidgetText[key]) {
+      return vietnameseWidgetText[key]
+        .replace('{{max}}', String(MAX_MESSAGE_LENGTH))
+        .replace('{{maxFiles}}', String(ATTACHMENT_MAX_FILES));
+    }
     return locale.startsWith('zh')
       ? texts[key]['zh-CN'] || texts[key]['en-US'] || key
       : texts[key]['en-US'] || texts[key]['zh-CN'] || key

@@ -531,7 +531,7 @@ export default function Playground() {
                   {saveStatus === 'error' && <span>{t('status.error')}</span>}
                 </div>
               </div>
-              <AISettingsForm agentId={agentId || undefined} compact onSave={handleSettingsSave} onSaveError={handleSettingsSaveError} onChatParamsChange={setChatParams} onSaveBusyChange={handleSaveBusyChange} />
+              <AISettingsForm agentId={routeAgentId || agentId || undefined} compact onSave={handleSettingsSave} onSaveError={handleSettingsSaveError} onChatParamsChange={setChatParams} onSaveBusyChange={handleSaveBusyChange} />
             </div>
           </section>
         )}

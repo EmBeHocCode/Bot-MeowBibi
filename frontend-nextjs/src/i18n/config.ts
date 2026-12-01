@@ -4,37 +4,17 @@ import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 
-// 静态导入语言文件
-import zhCNCommon from '../locales/zh-CN/common.json';
-import zhCNAuth from '../locales/zh-CN/auth.json';
 import enUSCommon from '../locales/en-US/common.json';
 import enUSAuth from '../locales/en-US/auth.json';
-
-// 强制保留翻译资源，防止被tree-shaking
-const zhCNCommonData = JSON.parse(JSON.stringify(zhCNCommon));
-const zhCNAuthData = JSON.parse(JSON.stringify(zhCNAuth));
-const enUSCommonData = JSON.parse(JSON.stringify(enUSCommon));
-const enUSAuthData = JSON.parse(JSON.stringify(enUSAuth));
-
-// Get initial language from localStorage or default to zh-CN
-const getInitialLanguage = (): string => {
-  if (typeof window !== 'undefined') {
-    const stored = localStorage.getItem('basjoo_locale');
-    if (stored && (stored === 'zh-CN' || stored === 'en-US')) {
-      return stored;
-    }
-  }
-  return 'zh-CN';
-};
+import viVNCommon from '../locales/vi-VN/common.json';
+import viVNAuth from '../locales/vi-VN/auth.json';
+import { getConsoleLanguage } from './language';
 
 const resources = {
-  'zh-CN': {
-    common: zhCNCommonData,
-    auth: zhCNAuthData,
-  },
+  'vi-VN': { common: viVNCommon, auth: viVNAuth },
   'en-US': {
-    common: enUSCommonData,
-    auth: enUSAuthData,
+    common: enUSCommon,
+    auth: enUSAuth,
   },
 } as const;
 
@@ -43,8 +23,9 @@ i18n
   .use(initReactI18next)
   .init({
     resources,
-    lng: getInitialLanguage(),
-    fallbackLng: 'zh-CN',
+    lng: getConsoleLanguage(),
+    fallbackLng: 'en-US',
+    supportedLngs: ['vi-VN', 'en-US'],
     defaultNS: 'common',
     ns: ['common', 'auth'],
     detection: {
@@ -60,5 +41,11 @@ i18n
     },
     saveMissing: false,
   });
+
+const syncDocumentLanguage = (language: string) => {
+  if (typeof document !== 'undefined') document.documentElement.lang = language;
+};
+syncDocumentLanguage(i18n.language);
+i18n.on('languageChanged', syncDocumentLanguage);
 
 export default i18n;

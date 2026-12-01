@@ -1,0 +1,3 @@
+services:
+  web:
+    image: basjoo-trial-web:b0-20261130

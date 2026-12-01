@@ -1,0 +1,4 @@
+# Apply after compose.yaml; no database/schema restore is needed for B1.
+services:
+  backend:
+    image: basjoo-trial-backend:b0-20261130
