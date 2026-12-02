@@ -9,6 +9,9 @@ P3 monthly-sales MVP lives in `backend/services/vynx_admin_*` and
 model-supplied identity; default off, production denied, no public-chat/RAG writes.
 See README for explicit source-only PHP fixture tests and pending live acceptance.
 
+`vynx_production_read*` is separate opt-in production preparation, not a deployed
+feature. Never bypass the Azure capacity/Windows/TLS/DB acceptance gates.
+
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## Repo layout

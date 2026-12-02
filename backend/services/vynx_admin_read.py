@@ -68,6 +68,9 @@ class AdminReadConfig:
     def validate(self):
         if not self.enabled or self.environment not in {"test", "staging"}:
             raise ReadRejected("TOOLS_DISABLED")
+        self._validate_connection()
+
+    def _validate_connection(self):
         if (not re.fullmatch(r"[!-~]{32,256}", self.chat_key)
                 or not re.fullmatch(r"[!-~]{32,256}", self.read_key)
                 or hmac.compare_digest(self.chat_key, self.read_key)
@@ -94,6 +97,8 @@ class AdminReadConfig:
 
 class PhpReadClient:
     """Per-turn transport: fixed server origin/key, no cookies, redirects or retries."""
+    callback_path = "/api/meow-read"
+
     def __init__(self, config: AdminReadConfig, client: httpx.AsyncClient):
         self.config = config
         self.client = client
@@ -104,7 +109,7 @@ class PhpReadClient:
         try:
             async with asyncio.timeout(2):
                 async with self.client.stream(
-                    "POST", f"{self.config.origin.rstrip('/')}/api/meow-read/{operation}",
+                    "POST", f"{self.config.origin.rstrip('/')}{self.callback_path}/{operation}",
                     follow_redirects=False,
                     json=body, headers={"Authorization": f"Bearer {self.config.read_key}",
                                         "Accept": "application/json", "Cache-Control": "no-store"},

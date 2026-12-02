@@ -139,7 +139,7 @@ Chỉ có `get_monthly_sales`: số giao dịch/doanh số VPS live mua, gia h�
 Quyền `finance.view` do gateway PHP xác minh từ phiên và RBAC hiện hành; không
 suy quyền từ role, user ID, lời nhắn, token dashboard hoặc integration token.
 
-Python mặc định tắt; `APP_ENV=production` luôn từ chối. Cấu hình server riêng cần:
+Endpoint staging mặc định tắt; `APP_ENV=production` luôn từ chối endpoint này. Cấu hình server riêng cần:
 
 | Biến | Vai trò |
 | --- | --- |
@@ -173,6 +173,25 @@ GET không cấp ticket hoặc gọi AI. Kết quả này không nghiệm thu d�
 hoặc cấu hình production. P3 **chưa phát hành cho khách**. Không bật production
 bằng cách đổi `APP_ENV` của website sang staging. Tiến trình và giới hạn còn lại
 được ghi trong `deploy/trial/PROGRESS.md`; không chạy lại script live để lặp test.
+
+Nhánh production riêng `/api/internal/vynx-production-read-chat` hiện là **code
+chuẩn bị, chưa kích hoạt**: cần `VYNX_PRODUCTION_READ_ENABLED=1`, môi trường
+`production`, cặp khóa `MEOW_PRODUCTION_CHAT_KEY` / `MEOW_PRODUCTION_READ_KEY`,
+`VYNX_PRODUCTION_READ_ORIGIN` và agent/workspace riêng qua các biến
+`VYNX_PRODUCTION_READ_AGENT_ID` / `VYNX_PRODUCTION_READ_WORKSPACE_ID`. Không dùng
+khóa/endpoint staging. Azure thiếu RAM cho hai worker PHP nên chưa phát hành;
+kiểm thử offline không thay thế nghiệm thu Windows/HTTPS/quyền DB thật.
+
+### Theo Dõi Deployment
+
+[Deployments](https://github.com/EmBeHocCode/Bot-MeowBibi/deployments) phân biệt
+`production`/`staging`, SHA, phạm vi và kết quả từng release. Workflow
+[Record verified deployment](https://github.com/EmBeHocCode/Bot-MeowBibi/actions/workflows/record-deployment.yml)
+chỉ ghi nhận sau khi người triển khai đối chiếu manifest và health trên server;
+không SSH, không tự deploy khi push, không giữ khóa VPS. Bản ghi thành công yêu
+cầu SHA đầy đủ, checksum manifest và xác nhận `SERVER_VERIFIED`. Log workflow là
+biên nhận của người vận hành, không phải một phép kiểm tra VPS tự động. Không tạo
+lịch sử production cũ khi chưa xác minh được phiên bản thực tế.
 
 ### Bộ Kiểm Thử Hiện Có
 

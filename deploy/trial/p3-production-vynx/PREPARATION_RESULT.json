@@ -1,0 +1,89 @@
+{
+  "checked_date": "2026-12-02",
+  "timezone": "Asia/Bangkok",
+  "status": "LOCAL_PREPARATION_NOT_INSTALLED",
+  "payload": "artifacts/candidate-local-d",
+  "payload_manifest_sha256": "b931e160f822d34e32a8d411d4c67284617185c150c15fcd052076d1cc4de78a",
+  "php_offline_checks": 220,
+  "packaging_default_off_syntax_checks": 32,
+  "native_launcher_compile": "PASS",
+  "native_launcher_struct_self_test": "PASS_NO_JOB_OR_WORKER_EXECUTED",
+  "baseline_preflight": "PASS_LOCAL_CAPTURED_SOURCE_ONLY",
+  "runtime_windows_https_mysql_grants_acl_job_enforcement": "NOT_VERIFIED",
+  "production_start_gate": "BLOCKED_RESOURCE_BELOW_256_MIB_300_SECONDS",
+  "model_calls": 0,
+  "remote_changes": 0,
+  "commit_push": false,
+  "files": [
+    {
+      "path": ".gitignore",
+      "bytes": 65,
+      "sha256": "6c518b9b04b38a135c259a980bc53c30c77d9d719b1638c17244d2b9ee571c44"
+    },
+    {
+      "path": "build.py",
+      "bytes": 7779,
+      "sha256": "559a3c890414e105813bcffb8c6797a6ec28cd25658d60a3aede91904cf24a28"
+    },
+    {
+      "path": "entry/admin-router.php",
+      "bytes": 648,
+      "sha256": "7b3f65aac7de8149e54103f89fac67e0fabf49f5c572115a76c3b8fb0a3da736"
+    },
+    {
+      "path": "entry/callback-router.php",
+      "bytes": 544,
+      "sha256": "3e0d89c0d383920249b3ef7d0e843a7f5a323f786ee71c64830bb2aedebf6b99"
+    },
+    {
+      "path": "ops/Test-DeploymentBaseline.ps1",
+      "bytes": 1499,
+      "sha256": "15986cd7b7780f747ca440a3e038f2c86201da5a2f868b8c62f9c8d4dda50e60"
+    },
+    {
+      "path": "ops/WorkerLauncher.cs",
+      "bytes": 9064,
+      "sha256": "55cfde4cd8abbab5c27a860c02476f3b790d01e4629a810c3636699147d628f1"
+    },
+    {
+      "path": "PHP_PREPARATION_HANDOFF.md",
+      "bytes": 10832,
+      "sha256": "cc230a414406081bb6ba039aeefe8e50faeb9113d4651811e280120ba61f1aa2"
+    },
+    {
+      "path": "README.md",
+      "bytes": 907,
+      "sha256": "2c5b7ae2283d5ab591facd136f68083497cc1d0ea2055ec4ae63990737c54a21"
+    },
+    {
+      "path": "src/meow_production_read.php",
+      "bytes": 12049,
+      "sha256": "dcc32559d8f341e7f8eb4ef13455448c6648a40fe5aeb3f4fd61a040b43f72ee"
+    },
+    {
+      "path": "src/meow_production_read_controller.php",
+      "bytes": 1400,
+      "sha256": "70762d3247623be56c5e1bad3ba5ebf7fde2c27c4d51bfc3bd79538be178a61e"
+    },
+    {
+      "path": "templates/caddy-routes.conf",
+      "bytes": 612,
+      "sha256": "d9d0064fbf2f9f92ee91b21ffdde98e4f4f607ad4995dee351f34f6eac199fe6"
+    },
+    {
+      "path": "templates/private-factory.php",
+      "bytes": 2192,
+      "sha256": "0fb12db9b4b2dd386be6d3f48e8b5f79f8d352aa9ebdad8b8e16533fa1837403"
+    },
+    {
+      "path": "tests/production.php",
+      "bytes": 19666,
+      "sha256": "847d1cf3aef2104edb0df5198400b3b8b17776fd9d013fbe21c46f00203d122d"
+    },
+    {
+      "path": "tests/run.py",
+      "bytes": 5131,
+      "sha256": "6a062f776210af9e088fc5e9fdc0c4bf35dadf8abfa6e82c9ddbec7b63ee477d"
+    }
+  ]
+}

@@ -11,6 +11,10 @@ using PHP one-use tickets and `finance.view`; only `get_monthly_sales` is wired.
 Do not connect it to public support, shared memory, or enable it in production.
 Its source-only PHP interop runner and pending live gates are documented in README.
 
+Production preparation uses a separate default-off endpoint/config in
+`vynx_production_read*`; staging gates must continue to reject production. Worker,
+TLS, restricted DB and resource gates remain required before any live activation.
+
 This is the primary reference for AI coding agents (Pi, Claude, Cursor, Aider, etc.) working on the Basjoo repository. **Always read this file, CLAUDE.md, and relevant sections of README.md before starting any task.**
 
 ## Project overview

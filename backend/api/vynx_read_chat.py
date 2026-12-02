@@ -52,7 +52,13 @@ def failure(status: int, code: str):
 
 @router.post("/api/internal/vynx-read-chat", include_in_schema=False)
 async def vynx_read_chat(request: Request):
-    config = AdminReadConfig.from_environment()
+    return await handle_read_chat(request, AdminReadConfig.from_environment(), slots=_slots,
+                                  gateway_factory=PhpReadClient, selector_factory=configured_selector)
+
+
+async def handle_read_chat(request: Request, config: AdminReadConfig, *, slots,
+                           gateway_factory, selector_factory):
+    """Shared bounded transport; each route supplies its own server-only policy."""
     try:
         config.validate()
     except ReadRejected as error:
@@ -64,9 +70,9 @@ async def vynx_read_chat(request: Request):
     supplied = request.headers.get("authorization", "").encode("utf-8")
     if not hmac.compare_digest(supplied, f"Bearer {config.chat_key}".encode("ascii")):
         return failure(403, "REQUEST_REJECTED")
-    if _slots.locked():
+    if slots.locked():
         return failure(429, "LIMIT_EXCEEDED")
-    async with _slots:
+    async with slots:
         try:
             async with asyncio.timeout(5):
                 if request.headers.get("content-type", "").split(";")[0].lower() != "application/json":
@@ -90,7 +96,7 @@ async def vynx_read_chat(request: Request):
                     limits=httpx.Limits(max_connections=2, max_keepalive_connections=0),
                 ) as client:
                     result = await run_admin_read(
-                        payload, PhpReadClient(config, client), lambda: configured_selector(config),
+                        payload, gateway_factory(config, client), lambda: selector_factory(config),
                     )
             logger.info("vynx_admin_read request_id=%s outcome=%s", payload.gateway.request_id, result["data"]["mode"])
             return JSONResponse(result, headers={"Cache-Control": "no-store, private", "X-Content-Type-Options": "nosniff"})

@@ -8,10 +8,16 @@ import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const target = path.join(root, 'deploy/trial/artifacts/p3-readonly-20261202-r2');
+const profile = process.argv[3] || 'staging';
+assert.ok(['staging', 'production-preparation'].includes(profile));
+const production = profile === 'production-preparation';
+const expectedPass = production ? 425 : 367;
+const target = path.join(root, production ? 'deploy/trial/artifacts/p3-production-readonly-20261202-r2'
+  : 'deploy/trial/artifacts/p3-readonly-20261202-r2');
 const image = 'sha256:4fd89baf66dcb929bdf61ac9122ff83dd0436573c1f1533b13bc9be5a0e0747f';
 const names = ['backend', 'web', 'redis', 'qdrant', 'local-embed', 'crawler'].map(n => `basjoo-trial-${n}-1`);
 const tests = [
+  ...(production ? ['test_vynx_production_read'] : []),
   'test_vynx_admin_read', 'test_vynx_admin_api', 'test_readonly_tool_selection',
   'test_llm_service', 'test_vynx_catalog', 'test_vynx_catalog_chat',
   'test_quick_support', 'test_quick_support_chat', 'test_reply_guidance_prompt',
@@ -21,6 +27,7 @@ const files = [
   'backend/main.py', 'backend/api/vynx_read_chat.py',
   'backend/services/vynx_admin_contracts.py', 'backend/services/vynx_admin_read.py',
   'backend/services/llm_service.py', 'backend/tests/admin_read_fakes.py',
+  ...(production ? ['backend/api/vynx_production_read_chat.py', 'backend/services/vynx_production_read.py'] : []),
   'backend/tests/__init__.py', 'backend/tests/conftest.py',
   'backend/tests/catalog_fakes.py', 'backend/tests/qa_fakes.py',
   'backend/tests/fixtures/vynx_quick_support_sprint.json',
@@ -79,7 +86,7 @@ if (mode === 'prepare') {
   fs.mkdirSync(target, {recursive: false});
   write('bundle.json', bundle);
   write('manifest.json', {at: new Date().toISOString(), image, files: Object.entries(bundle)
-    .map(([name, {sha256, bytes}]) => ({name, sha256, bytes})), tests, expected_pass: 367,
+    .map(([name, {sha256, bytes}]) => ({name, sha256, bytes})), tests, expected_pass: expectedPass, profile,
     php_interop_excluded: 12, production_mutations: false, model_calls: 0});
   write('preflight.json', before);
   console.log(JSON.stringify({prepared: true, files: Object.keys(bundle).length,
@@ -127,11 +134,11 @@ runpy.run_path(str(runner),run_name='__main__')`;
   assert.deepEqual(after.running, before.running, 'Production container state changed during testing');
   assert.equal(after.current, before.current);
   assert.equal(run.status, 0, 'Isolated test run failed: ' + output.slice(-2200));
-  assert.match(output, /367 passed/);
+  assert.match(output, new RegExp('\\b' + expectedPass + ' passed\\b'));
   assert.doesNotMatch(output, /\b[1-9]\d* (failed|skipped|errors?)\b/);
-  write('image-tested.json', {at: new Date().toISOString(), image, passed: 367,
+  write('image-tested.json', {at: new Date().toISOString(), image, passed: expectedPass, profile,
     uid_gid: '999:999', network: 'none', mounts: 'tmpfs only', production_unchanged: true,
     before, after, model_calls: 0, https_live_acceptance: 'NOT_RUN', mysql_grants: 'NOT_RUN'});
-  console.log(JSON.stringify({passed: 367, production_unchanged: true, model_calls: 0,
+  console.log(JSON.stringify({passed: expectedPass, profile, production_unchanged: true, model_calls: 0,
     php_interop: 'not run in image; PHP extensions absent', https_live_acceptance: 'not run'}));
 }

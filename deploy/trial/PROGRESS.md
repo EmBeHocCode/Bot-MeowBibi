@@ -1152,3 +1152,32 @@ production use or large knowledge ingestion.
   Console routes, PHP gateway, restricted principal and private ticket store.
   Current commit checkpoints tested P3 source/staging only; live activation must
   follow explicit production-safe gating, bounded deployment and rollback checks.
+
+## Production preparation and deployment tracking - 2026-12-02
+- Human approved production preparation and separate record-only GitHub tracking
+  for BOTH repos; no VM upgrade/extra fees, no automatic deploy on push. Added
+  independent default-off Python production endpoint/config/client, exact monthly
+  actor/input policy, reused bounded stage transport without relaxing stage gates.
+- Local437/437PASS incl12PHPinterop; AWS current-image overlay425/425PASS with
+  network none/read-only/tmpfs/no production mounts/0models. Initial new long
+  parametrized case names caused2Windows fixture-path setup errors; explicit short
+  IDs fixed the tests, no guards changed. First local freeze miscounted tests;
+  kept r1, generated r2 with correct425image count, no test assertions relaxed.
+- Independently reran collaborator PHP prep220checks+32packaging checksPASS using
+  syntheticSQLite/stubtransport. Hash-pinned production overlays preserve deployed
+  legacy send/search/default-off flow. Two restricted routers/private5tablePDO
+  factory/2sMariaDBstatementdeadline/nativeWindowsJoblauncher prepared locally.
+  ActualWindowsHTTP/concurrency/ACL/Joblimits/realDBgrants/TLS remainNOT_VERIFIED.
+- Capacity preflight5/5unit testsPASS; actual Azurefree70536KiB(~68.9MiB) immediately
+  fails256MiB/300s gate. AWSfree5418831872B,RAM1861068KiB. No worker launch, DB
+  principal/grants, production upload/restart/proxy/flag/customer-data changes.
+- Record-only workflow/helper10/10testsPASS, YAML/manual-only/least-privilege checks
+  PASS. Tracking-only commits pushed Bot2a32187 and Vynx5683f335 (isolated worktree,
+  original dirty Vynx files untouched). Created production/staging environments
+  without replacing existing rules; no active deployment hooks found. No VPS keys
+  or credentials committed/uploaded. Uses GitHub Token only inside recording job.
+- Existing P3 Bot staging9scoped source hashes matchfd3f1fa after textCRLF/LF
+  canonicalization(raw hashes retained); strict HTTPShealthPASS. Recorded that REAL
+  synthetic staging release only: deployment8228111736, workflow46897336283SUCCESS.
+  Recording changes no server/DB and calls0models. Vynx production history remains
+  pending provenance; tracking-only commits are NOT website deployments.
