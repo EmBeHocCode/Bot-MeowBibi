@@ -1,0 +1,74 @@
+name: Record verified deployment
+run-name: Record ${{ inputs.environment }} / ${{ inputs.release_id }} / ${{ inputs.state }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Existing VPS environment (this job does not deploy)
+        type: choice
+        options: [production, staging]
+        required: true
+      release_sha:
+        description: Exact 40-character commit verified on the server
+        type: string
+        required: true
+      release_id:
+        description: Release identifier (letters, numbers, dots, dashes)
+        type: string
+        required: true
+      scope:
+        description: Scope actually deployed, not necessarily the whole repository
+        type: choice
+        options: [full-site, support-chat, admin-monthly-sales]
+        required: true
+      state:
+        description: Observed result; inactive records rollback/retirement only
+        type: choice
+        options: [success, failure, error, in_progress, inactive]
+        required: true
+      manifest_sha256:
+        description: SHA256 of the verified release manifest (64 hex characters)
+        type: string
+        required: true
+      verification:
+        description: SERVER_VERIFIED for success; OBSERVED for other states
+        type: string
+        required: true
+      environment_url:
+        description: Optional public HTTPS website URL; never private Tailscale URLs
+        type: string
+        required: false
+
+permissions:
+  contents: read
+  deployments: write
+
+concurrency:
+  group: deployment-record-${{ github.repository }}-${{ inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  record:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check out recorder (not deployed server code)
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Test recorder without network calls
+        run: node --test scripts/github-deployment-record.test.mjs
+      - name: Record the operator-observed deployment
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RELEASE_ENVIRONMENT: ${{ inputs.environment }}
+          RELEASE_SHA: ${{ inputs.release_sha }}
+          RELEASE_ID: ${{ inputs.release_id }}
+          RELEASE_SCOPE: ${{ inputs.scope }}
+          RELEASE_STATE: ${{ inputs.state }}
+          MANIFEST_SHA256: ${{ inputs.manifest_sha256 }}
+          RELEASE_VERIFICATION: ${{ inputs.verification }}
+          ENVIRONMENT_URL: ${{ inputs.environment_url }}
+          EVIDENCE_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: node scripts/github-deployment-record.mjs record
