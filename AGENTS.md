@@ -6,6 +6,11 @@ fork-specific status and docs/BOT_MEOWBIBI_ARCHITECTURE.md for the integration.
 Preserve upstream attribution/LICENSE and do not rename deployed Compose projects
 or volumes to match the GitHub repository name. Never publish runtime artifacts.
 
+P3 admin read MVP: `backend/api/vynx_read_chat.py` is opt-in test/staging only,
+using PHP one-use tickets and `finance.view`; only `get_monthly_sales` is wired.
+Do not connect it to public support, shared memory, or enable it in production.
+Its source-only PHP interop runner and pending live gates are documented in README.
+
 This is the primary reference for AI coding agents (Pi, Claude, Cursor, Aider, etc.) working on the Basjoo repository. **Always read this file, CLAUDE.md, and relevant sections of README.md before starting any task.**
 
 ## Project overview

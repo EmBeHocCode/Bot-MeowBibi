@@ -1,0 +1,28 @@
+{
+  "expected_head": "5d1f9cd95339213215cf21358da20859f0f2f558",
+  "max_source_bytes": 134217728,
+  "max_files": 5000,
+  "exact": [
+    "backend/bootstrap/init.php",
+    "backend/controllers/admin/meow_ai.php",
+    "backend/controllers/public/meow_read.php",
+    "frontend/pages/admin/meow-ai.php",
+    "frontend/layouts/admin/header.php",
+    "frontend/layouts/admin/sidebar.php",
+    "frontend/layouts/admin/footer.php",
+    "frontend/components/ui-sounds.php",
+    "frontend/components/list-navigation.php",
+    "frontend/components/notification-bell.php",
+    "frontend/components/presentation-banner.php",
+    "version.php",
+    "frontend/public/assets/images/avt.png",
+    "frontend/public/assets/images/logo.png",
+    "LICENSE"
+  ],
+  "vendor_excluded_parts": ["tests", "test", "examples", "example", "docs", "doc"],
+  "vendor_excluded_prefixes": ["vendor/google/apiclient-services/src/"],
+  "asset_prefixes": ["frontend/public/assets/css/", "frontend/public/assets/js/", "frontend/public/assets/back-end/", "frontend/public/assets/fonts/", "frontend/public/assets/vendor/"],
+  "asset_extensions": [".css", ".js", ".woff", ".woff2", ".ttf", ".eot", ".svg", ".png", ".jpg", ".jpeg", ".gif", ".ico", ".webp", ".mp3", ".wav"],
+  "forbidden_parts": [".git", "upload", "uploads", "cache", "storage", "runtime", "secrets", "private"],
+  "forbidden_extensions": [".env", ".sql", ".db", ".sqlite", ".sqlite3", ".pem", ".key", ".p12", ".pfx", ".log", ".zip", ".tgz", ".gz", ".map"]
+}

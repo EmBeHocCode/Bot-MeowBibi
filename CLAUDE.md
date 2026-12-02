@@ -4,6 +4,11 @@ Fork identity: Bot-MeowBibi, derived from Basjoo for VYNXCLOUD. Current integrat
 status and report guidance live in README.md and docs/BOT_MEOWBIBI_ARCHITECTURE.md.
 Keep the original license and existing deployment project/volume names intact.
 
+P3 monthly-sales MVP lives in `backend/services/vynx_admin_*` and
+`backend/api/vynx_read_chat.py`. It reuses the PHP staging ticket contract, never
+model-supplied identity; default off, production denied, no public-chat/RAG writes.
+See README for explicit source-only PHP fixture tests and pending live acceptance.
+
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## Repo layout

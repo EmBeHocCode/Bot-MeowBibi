@@ -9,6 +9,7 @@ import os
 from config import settings
 from database import init_db
 from api.endpoints import auth
+from api import vynx_read_chat
 from api.v1 import analytics_endpoints as v1_analytics_endpoints
 from api.v1 import attachments_endpoints as v1_attachments_endpoints
 from api.v1 import endpoints as v1_endpoints
@@ -220,6 +221,7 @@ async def unhandled_exception_handler(request, exc):
 
 # Auth API (kept for frontend login/register)
 app.include_router(auth.router, prefix="/api/admin", tags=["auth"])
+app.include_router(vynx_read_chat.router)
 
 # v1 API
 app.include_router(v1_endpoints.router, tags=["v1"])

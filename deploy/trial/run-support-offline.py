@@ -1,5 +1,6 @@
 """Run the bounded support suite on a source-only scratch copy, never live data."""
 import base64
+import argparse
 import os
 from pathlib import Path
 import shutil
@@ -20,6 +21,11 @@ DEFAULT_TESTS = [
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--vynx-fixture-root", type=Path)
+    parser.add_argument("--php-binary", type=Path)
+    parser.add_argument("tests", nargs="*")
+    options = parser.parse_args()
     source = Path(__file__).resolve().parents[2] / "backend"
     scratch = Path(tempfile.mkdtemp(prefix="basjoo-support-offline-"))
     backend = scratch / "backend"
@@ -50,7 +56,33 @@ def main():
         (backend / "scripts").mkdir()
         shutil.copy2(compiler, backend / "scripts" / compiler.name)
 
-    tests = sys.argv[1:] or DEFAULT_TESTS
+    php_fixture_env = {}
+    if options.vynx_fixture_root is not None:
+        if options.php_binary is None or not options.php_binary.is_file():
+            raise SystemExit("Explicit PHP CLI binary required for optional Vynx fixtures")
+        root = options.vynx_fixture_root.resolve(strict=True)
+        fixture_root = scratch / "vynx-source-only"
+        # Fixed pure-service/CLI allowlist: no bootstrap, config, provider code,
+        # .env, uploads, customer DB, or runtime directories are ever copied.
+        files = [f"backend/services/{name}.php" for name in (
+            "admin_permissions", "meow_read_http", "meow_read_gateway", "meow_read_facade",
+            "meow_readonly", "sales_report", "meow_staging_chat", "meow_read_telemetry",
+            "support_ai", "meow_ai", "ai_private_memory", "ai_account", "auth_security",
+            "profile", "auth_navigation", "basjoo_trial",
+        )] + ["tests/fixtures/meow-read/harness.php", "tests/fixtures/meow-read/chat-handler.php"]
+        for relative in files:
+            source_file = root / relative
+            if source_file.is_symlink() or not source_file.resolve(strict=True).is_relative_to(root):
+                raise SystemExit("Fixture source must stay in the explicit source root")
+            destination = fixture_root / relative
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source_file, destination)
+        php_fixture_env = {
+            "VYNX_PHP_FIXTURE_ROOT": str(fixture_root),
+            "VYNX_PHP_BINARY": str(options.php_binary.resolve(strict=True)),
+        }
+
+    tests = options.tests or DEFAULT_TESTS
     for test in tests:
         target = (backend / test).resolve()
         if not target.is_relative_to(backend / "tests") or not target.is_file():
@@ -77,6 +109,7 @@ def main():
         "CHAT_ATTACHMENTS_ROOT": str(scratch / "attachments"),
         "PYTHONIOENCODING": "utf-8",
     })
+    os.environ.update(php_fixture_env)
 
     original_connect = socket.socket.connect
     original_getaddrinfo = socket.getaddrinfo

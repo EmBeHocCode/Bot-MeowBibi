@@ -452,6 +452,38 @@ class OpenAIProvider(BaseLLMService):
             logger.error(f"OpenAI API 调用失败: {str(e)}")
             raise classify_llm_error(e) from e
 
+    async def select_readonly_tool(
+        self, messages: List[Dict[str, str]], tools: list[dict], *, timeout: float
+    ) -> list[dict[str, str]]:
+        """One bounded, non-streaming tool selection. No retry or model prose."""
+        try:
+            response = await asyncio.wait_for(
+                self.client.chat.completions.create(
+                    model=self.model, messages=messages, tools=tools,
+                    tool_choice="auto", stream=False, temperature=0, max_tokens=192,
+                ), timeout=timeout,
+            )
+            self.set_last_usage(getattr(response, "usage", None))
+            if len(response.choices) != 1:
+                raise ValueError("Invalid tool selection")
+            choice = response.choices[0]
+            if choice.finish_reason not in {"stop", "tool_calls"}:
+                raise ValueError("Incomplete tool selection")
+            calls = choice.message.tool_calls or []
+            if len(calls) > 1:
+                raise ValueError("Only one read is allowed")
+            result = []
+            for call in calls:
+                if call.type != "function":
+                    raise ValueError("Invalid tool selection")
+                result.append({"name": call.function.name, "arguments": call.function.arguments})
+            return result
+        except asyncio.TimeoutError:
+            raise
+        except Exception:
+            # SDK exceptions can contain request bodies or keys; never log them here.
+            raise ProviderUnavailableError("Read selection unavailable") from None
+
     async def test_connection(self) -> bool:
         """测试 OpenAI API 连通性"""
         try:

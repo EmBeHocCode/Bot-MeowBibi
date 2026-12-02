@@ -1,0 +1,2 @@
+# Keep frozen staging helper checksums identical across Windows/Linux checkouts.
+deploy/trial/p3-vynx/** -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol

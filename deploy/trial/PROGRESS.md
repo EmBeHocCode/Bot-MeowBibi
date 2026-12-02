@@ -1007,3 +1007,148 @@ production use or large knowledge ingestion.
   notation checked against official docs; diagrams not browser-rendered this turn.
 - Documentation-only changes, no runtime/DB/config/model calls, no commit/push
   for this supplement. Full app tests not rerun because runtime files unchanged.
+
+## P3 monthly-sales admin MVP - 2026-12-02 (LOCAL ONLY)
+- User approved implementation and coordination with Main-Em Cloud. Confirmed
+  current Vynx HEAD5d1f9cd9 and existing Console/staging gateway contract. Kept all
+  pre-existing Vynx edits intact; no PHP application files changed by this task.
+- Added default-off /api/internal/vynx-read-chat using the existing PHP envelope,
+  one-use ticket/delegation, session-derived finance.view and one monthly-sales
+  tool only. No new Console UI, SQL/business query, DB schema or tool framework.
+  Existing staff/sp_admin permissions follow PHP RBAC; audience admin is a channel,
+  not a model-provided role. Production environment is deliberately refused.
+- One bounded Gemini-compatible tool-selection request, no automatic retries or
+  second model summary. Strict report/calendar/arithmetic/source/binding checks;
+  PHP-backed deterministic totals exclude DEMO/unverified and never claim profit,
+  wallet deposits/all-site revenue or executed mutations. No private report is
+  persisted into Python chat/memory/RAG; PHP retains its scoped conversation log.
+- Selected offline regression:379/379 PASS in120.52s, including12 PHP CLI interop
+  tests and real Console send -> Python ASGI -> PHP consume/read/commit roundtrip
+  with synthetic SQLite and mocked model. Tested replay, support/admin separation,
+  permission revocation before delivery, expired tickets, timeout and query errors.
+  Optional source-only runner copies18 PHP files, never bootstrap/config/DB data;
+  PHP runs -n with no curl and isolated environment. Two initial large-input tests
+  hit Windows fixture-name limits; short parameter IDs fixed it, reruns passed.
+- Existing PHP suites independently rerun: gateway28, staging17, monthly-sales31,
+  runtime38 PASS;1 OS symlink check SKIP. Dashboard tsc --noEmit PASS; Python AST
+ 11/11 PASS. No Python typechecker/linter configured/installed; not claimed passed.
+  Publication pattern scan544files/no findings before final docs; not a complete
+  secret audit. Final small cleanup/static review and focused tests recorded next.
+- No model calls used (0/12 new approved maximum), provider/VPS calls, customer DB
+  access, production config changes, SSH/deploy/restart, commit or push. Remaining
+  live gate: approved isolated HTTPS staging, PHP route/factory/private ticket ACL
+  and per-table SELECT grants on synthetic DB, then bounded real Gemini + web
+  acceptance. CLI interop is NOT proof of deployed routes/proxy/grants or AI quality.
+  Full P3 admin-document retrieval, other tools and all mutations remain outside MVP.
+- Final current-source focused rerun:123/123 PASS in18.07s including12 PHP interop
+  tests,0skip. Final publication scan544files/no findings; git diff --check PASS
+  (existing CRLF normalization warnings only). All test/typecheck processes exited.
+  Live Gemini/website gate remains unrun, not passed. No production actions taken.
+
+## P3 staging preparation - 2026-12-02 (NO LIVE RELEASE)
+- User approved preparation and requested English for cross-session technical
+  requests/replies; user-facing updates remain Vietnamese. Coordinated with
+  Main-Em Cloud in English after that instruction; no Vynx files modified.
+- Read-only SSH succeeded to AWS and Azure. AWS:2CPU, load roughly0.07-0.21,
+  root available6160310272B, MemAvailable1819548KiB at candidate freeze; all6
+  containers healthy. Azure:2CPU/3percent load, RAM free89844KiB of1043196KiB,
+  C free35460739072B. No additional workload started on low-memory Azure.
+- Added p3-staging-preflight.mjs. Frozen final24-file207026B candidate retained
+  locally under artifacts/p3-readonly-20261202-r2 with hashes and baseline image
+  4fd89baf66dc. Initial19-file bundle missed catalog_fakes/synthetic JSON and
+  failed collection; retained earlier bundle and captured failure, added only
+  explicit fixture dependencies. This was packaging, not a production bot fix.
+- AWS temporary image test PASS367/367,0fail/0skip, UID/GID999:999, network none,
+  root filesystem read-only, tmpfs only,512MiB RAM/640MiB swap total/0.5CPU.
+  No production mounts, DB reads, image build or provider calls. Temporary
+  container used --rm and exited. Exact6production container IDs/images/health
+  and current-release pointer matched before/after. PHP12interop cases explicitly
+  excluded from this image run, NOT counted as pass; prior local CLI evidence stands.
+- AWS PHP lacks pdo_sqlite/mbstring; no packages installed. Existing source has
+  no verified isolated HTTPS site/private factory/MySQL staging principal; Console
+  needs its real bootstrap plus synthetic MySQL, not a web-exposed CLI harness.
+  SQLite/CLI tests do not verify MySQL grants or deployed HTTPS routes/proxies.
+- New approval requested for a separate AWS stack bounded800MiB RAM/1.5GiB disk,
+  Tailscale-only8086, synthetic MySQL/PHP/API/HTTPS, no production changes. Do not
+  treat preparation approval as stack-creation approval. Gemini remains0/12.
+  No commit/push/release switch/restart/cleanup or production configuration edits.
+
+## P3 isolated AWS acceptance - 2026-12-02
+- Human explicitly approved separate synthetic stack <=800MiB RAM/1.5GiB extra
+  disk, Tailscale-only8086, no production mounts/config/restarts. Created only
+  /home/ubuntu/meow-p3-staging/20261202 and meow-p3-{api,db,php,web}; API384MiB,
+  MariaDB256MiB(socket-only),PHP128MiB(private FPM socket),TLS proxy32MiB.
+  PHP has internal-only network; API has Gemini egress. No packages installed
+  globally; pinned official PHP/MariaDB images and existing API/web images reused.
+- Vynx collaborator supplied frozen1397-file28.9MB Console-only source allowlist,
+ 17/17offline prep tests, synthetic schema/password generator/private PDO factory.
+  Original Vynx dirty files preserved. No original config/env/uploads/DB/CLI harness
+  exposed. Added2EMPTY synthetic header tables(invoices/cards) after45query-recorder
+  checks and actual schema marker; no changes to the5read-principal grants.
+- HTTPS33/33 actual checks PASS before enabling model: real Console/session/CSRF,
+  private PHP->Python->PHP ticket chain, role/room isolation, blocked mutation
+  routes and protected paths. Actual MariaDB factory/SHOW GRANTS/report verified;
+  later actual negative UPDATE and ungranted wallet SELECT both denied1142.
+- Staging-only fixes: source-dir umask blocked nonroot API; Nginx absolute include
+  and tmpfs temp paths; internal-only Docker network suppressed published port,
+  so proxy alone also joined staging-egress. No production proxy/firewall edits.
+  HTTPX trust_env=False ignored environment CA: explicit verified SSLContext added
+  only in staging composition. Preserved HTTPX namespace/Limits after regression.
+  Budget lock initially root600 blocked worker before any provider request; changed
+  only that lock to999:999/0600, kept ledger/history intact(no counter reset).
+- Budget adapter6/6 isolated tests PASS. Four REAL Gemini Console turns then PASS:
+  Nov2026 verified VPS225000/3, follow-up Dec90000/1, Jan2027zero, mutation refusal.
+  Scope/demo/unverified/incomplete/source/VN time manually reviewed. Used4/12 actual
+  provider attempts,8remaining; no retry after a real provider error. Initial
+  pre-provider failure used0 and all evidence retained. Primary existing Gemini
+  key relayed only internally into separately encrypted synthetic AI DB; never
+  downloaded/printed and original support agent/settings untouched.
+- Desktop/mobile isolated Edge contexts render the real accepted conversation;
+  browser adds0model calls. Strict local Node HTTPS CA check PASS separately;
+  private-CA bypass confined to disposable browser contexts, OS trust unchanged.
+  Synthetic login JSON is local ignored *.private.json with protected NTFS ACL
+  for current user+SYSTEM; no credentials in chat. Local icon font/CSS already in
+  source reused, license preserved, no CDN script access. UI-state readiness
+  adapter was pending at this checkpoint; completed separately below.
+- Latest resource proof: extra740466688B(<1.5GiB), root available5419401216B,
+  MemAvailable1864368KiB; all6production IDs/images/health/current pointer unchanged.
+  Evidence artifacts/p3-staging-20261202; no production AI Tools, commit/push,
+  production DB/schema/key edits, data cleanup, new VM or paid infrastructure.
+
+## P3 staging UI readiness acceptance - 2026-12-02
+- Reviewed frozen state-v1 manifest55b1031bce03; independently reran102/102
+  offline PHP checks. Applied only4adapter PHP files to isolated php-entry,
+  preserved login.php and saved old router for rollback. No production source,
+  credential, schema, grants, proxy change or container restart in this step.
+- New actual strict HTTPS checks69/69PASS: admin/staff/sp_admin/member/guest,
+  exact response fields, non-manager filtering, forged identity ignored, CSRF,
+  blocked legacy mutation, no private material. Real factory/MySQL config ready;
+  process-local invalid URL/missing factory/disabled flag all fail closed.
+  Ticket-store byte hashes and provider-budget ledger unchanged throughout.
+- New desktop1440x1000 and mobile390x844 Edge runsPASS; visually inspected both
+  screenshots. No false legacy configuration warning; local Remixicon font/CSS
+  loaded, no horizontal overflow, existing4-turn conversation preserved. Browser
+  submits0turns. Historical screenshots/reports retained under unique filenames.
+- Known bounded-staging limitations: original manual connection button remains
+  blocked and label stays unchecked; unrelated finance/navigation/settings/memory
+  controls are not enabled or accepted. Private CA valid3days; browser warning
+  outside disposable QA contexts requires separate trust handling, not global
+  certificate verification bypass. Synthetic accounts/data only, not production
+  login/full-site/business acceptance. No automatic live rerun or ledger reset.
+- Final resource/permission proof: additional740597760B(~706.3MiB), available
+  disk5419270144B(~5.05GiB), MemAvailable1855956KiB(~1.77GiB), memory caps800MiB.
+  Actual restricted UPDATE and wallet SELECT both denied1142; all6production
+  container IDs/images/health unchanged. Gemini remains4/12,8remaining.
+- Final local focused regression rerun123/123PASS in13.52s, including12PHP CLI
+  interop tests, source-only scratch and external networking blocked. JavaScript
+  syntax/Python AST/diff checksPASS. Publication pattern scan583files,0findings;
+  not a comprehensive secret/security proof. No commit/push/production rollout.
+
+## P3 production request - 2026-12-02
+- User now explicitly requests commit/push and deployment using REAL Vynx data.
+  Synthetic staging acceptance is not production acceptance. Keep APP_ENV as
+  production; do not reuse fixture schemas/accounts/factory or bypass deny gates.
+- Coordinating English-only technical readiness audit with Vynx owner for real
+  Console routes, PHP gateway, restricted principal and private ticket store.
+  Current commit checkpoints tested P3 source/staging only; live activation must
+  follow explicit production-safe gating, bounded deployment and rollback checks.

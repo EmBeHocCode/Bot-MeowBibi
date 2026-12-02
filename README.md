@@ -131,6 +131,51 @@ Cần cấu hình agent/provider và tích hợp Vynx riêng; source PHP của t
 
 ## Kiểm thử
 
+### Tra cứu quản trị P3 (Local/Staging, Chưa Phát Hành)
+
+MVP dùng Console Vynx hiện có và contract `POST /api/internal/vynx-read-chat`.
+Chỉ có `get_monthly_sales`: số giao dịch/doanh số VPS live mua, gia hạn, nâng cấp
+đã đối chiếu. Không phải lợi nhuận, nạp ví hoặc tổng doanh thu Commerce/Hosting.
+Quyền `finance.view` do gateway PHP xác minh từ phiên và RBAC hiện hành; không
+suy quyền từ role, user ID, lời nhắn, token dashboard hoặc integration token.
+
+Python mặc định tắt; `APP_ENV=production` luôn từ chối. Cấu hình server riêng cần:
+
+| Biến | Vai trò |
+| --- | --- |
+| `VYNX_ADMIN_READ_ENABLED=1`, `APP_ENV=test` hoặc `staging` | Mở đúng môi trường thử |
+| `MEOW_STAGING_CHAT_KEY`, `MEOW_READ_S2S_KEY` | Hai secret riêng, 32–256 ký tự ASCII không khoảng trắng; khác nhau và khác khóa bridge/admin |
+| `VYNX_READ_ORIGIN` | HTTPS origin Vynx cố định, được URL safety chấp nhận; không path/query/credentials/IP literal |
+| `VYNX_ADMIN_READ_AGENT_ID`, `VYNX_ADMIN_READ_WORKSPACE_ID` | Agent Gemini đang hoạt động và workspace do server chọn; không sửa cấu hình agent support |
+
+PHP vẫn dùng gateway/factory và các cờ staging đã có. Chưa thay route, proxy,
+factory, grants hay cấu hình production. Callback cần DB fixture/staging riêng,
+SELECT từng bảng được phép, kho vé ngoài webroot và HTTPS được hai backend nhận
+diện đúng. Vé một lần, TTL 60 giây; mỗi lượt tối đa 45 giây, một lần chọn tool,
+một lần đọc, không retry. Hai lượt đồng thời là giới hạn **mỗi process** của MVP.
+Không lưu báo cáo vào memory/RAG/chat công khai; Console PHP giữ trách nhiệm
+kiểm quyền lần cuối và lưu hội thoại riêng. Lịch sử riêng do PHP gửi vẫn có thể
+chứa câu trả lời trước; snapshot mới không gửi lại cho model để diễn giải số liệu.
+
+Kiểm thử liên thông cách ly, không gọi Gemini thật:
+
+```sh
+python -I deploy/trial/run-support-offline.py --vynx-fixture-root /path/to/vynx --php-binary /path/to/php tests/test_vynx_admin_read.py tests/test_vynx_admin_api.py tests/test_readonly_tool_selection.py tests/test_vynx_admin_php.py
+```
+
+Runner chỉ sao chép allowlist source/CLI PHP và dùng SQLite tạm. Không cung cấp hai
+tham số PHP thì bài liên thông được **skip**, không được coi là pass.
+
+Ngày 02/12/2026, P3 đã được nghiệm thu trên **stack AWS cách ly, dữ liệu giả**:
+33 kiểm tra HTTPS ban đầu, 69 kiểm tra trạng thái/phân quyền bổ sung, 4 lượt
+Gemini thật và giao diện desktop/mobile. Adapter trạng thái chỉ dành cho staging;
+GET không cấp ticket hoặc gọi AI. Kết quả này không nghiệm thu dữ liệu, tài khoản
+hoặc cấu hình production. P3 **chưa phát hành cho khách**. Không bật production
+bằng cách đổi `APP_ENV` của website sang staging. Tiến trình và giới hạn còn lại
+được ghi trong `deploy/trial/PROGRESS.md`; không chạy lại script live để lặp test.
+
+### Bộ Kiểm Thử Hiện Có
+
 Các lệnh sau dùng dependency đã cài ở môi trường phát triển:
 
 ```sh

@@ -154,6 +154,8 @@ init_test.py
 !backend/tests/test_*.py
 !backend/tests/*_test.py
 !backend/tests/init_test.py
+!deploy/trial/p3/test_budget.py
+!deploy/trial/p3-vynx/test_preparation.py
 
 # OS生成的文件
 .Spotlight-V100
