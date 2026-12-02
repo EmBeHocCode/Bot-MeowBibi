@@ -1253,3 +1253,48 @@ production use or large knowledge ingestion.
  staging transport is validated; do not rerun old stdin deploy variants. Remote
  source-only backups retained at VynxCloud-secrets/admin-reference-release-
  0a0de758576dfc6b; no cleanup or deletion. No GitHub deployment success recorded.
+
+## Scoped cPanel release completed over SCP - 2026-12-02
+- User requested continued implementation after diagnostic SCP143B/524402B
+ roundtrip/hash/UnicodePHP checksPASS. Replaced large-stdin transport with SCP
+ of a pinnedJSONpacket and operatorFILE into private ACL/reparse-checked folders.
+ Kept release0a0de758576dfc6b and immutable s7/k2 payload/previousbackups unchanged.
+- Found an operator mode bug:preflight reused Resume boolean and selected apply.
+ Disclosed it, successfully rolled back both originals, fixed exact-mode dispatch
+ plus independent requested-mode/write guards and semantic regression test. THEN
+ officialpreflight106pins/writes0PASS and officialresume/applyPASS. Retained every
+ attempt/evidence; no claim that the initial unintended dryrun was read-only.
+- Independently verified live4source hashes/privateconfig/receipt/ACL +74synthetic
+ serverchecksPASS across35guidance records/publicdeny/forgedrole/financialfollowup.
+ Serverprobepeak4MiB,0realDBqueries/0modelcalls. OriginalPHP/node/Caddy/MariaDB
+ cores2032,2060,2084,2404,3624,4796remain unchanged with originalcreationdates.
+ One broadPIDcomparison failed; it counted transientPHPCLI along withwebservers.
+ Changed guard to identify actualPHP-S servers, retainedNode/Caddy/MariaDBguards,
+ added syntheticclassification test; finalverifyPASS. Do not infer which transient
+ PID caused that earlier mismatch because old error lacked before/after lists.
+- Installed ONLYnewVynxAdminReferenceRefresh task:fixedlocalPHP-n,16MiB,60s,
+ IgnoreNew,single dailyUTC20:15(~VN03:15),hidden/below-normal. ServerTZverifiedUTC.
+ InitialscheduledrunPASS/LastResult0,receiptobserved2026-12-02T15:58:45Z,
+ expires2026-12-04T15:58:45Z. SeparateverifyPASS/Ready/next2026-12-02T20:15:15Z.
+ Hashes unchanged=>renew approvedmetadata only; drift=>queuepaths/no renewal.
+ No training/chat ingestion/newcontentapproval, noDB/provider/network in updater.
+- Current status:guideENABLED,35records; guardedfinancialcontextdeployed; oldTS
+ cPanelbridge and Basjoo publicsupport remainseparate. BothAWSAPIhealth200.
+ No service restart/env/key/proxy/schema/grants change or P3worker/tool activation.
+ Azure finalscopedverifyRAM125048KiB/disk35459457024B;P3capacitygateNOTpassed.
+ Operator+schedule suite8PASS; priorPHP326+44+5packaging rerunPASS. Logged-in
+ browser/liveconversationNOTRUN; source/mockserverchecks are NOT fullConsoleE2E.
+ Four-file localVynxsource sync requested from its owning chat to prevent reversion;
+ no whole-site productionGitSHA or GitHubappdeployment success fabricated.
+- Source sync subsequentlyCOMPLETED in originaldirtyVynxcheckout and cleanmanaged
+ trackingworktree,4rawhashesEXACTs7,otherdirtychangespreserved. Independently reran
+ TRACKING326+44+82=452checksPASS. Committed/pushed ONLYscoped4sourcefiles plus
+ publicrelease4filemanifest/record-onlyscope metadata as Vynx72d9294c0db281ac5a8a5c41da55cd9b25f0f520.
+ FinanceGitLFcanonicalSHA and actualruntimeCRLFSHA recorded separately, no blanket
+ EOL/globalGitsettings change. Standalone originaldirtybranch was notreset/rebased.
+- Manual GitHubrecord-onlyworkflow46923617215SUCCESS; actual deployment8231768597
+ SUCCESS forscopeadmin-guidance/production/releasecpanel-guidance-20261202-
+ 0a0de758576dfc6b,manifest445788d77ab66cd78b6d5c934012e066b3ff713e15b75f6066d11043a591444f.
+ Defaultbranch/workflowactive/actionsenabled and noactivedeploymenthooks verified;
+ no automaticdeployonpush. Publicrecord attests ONLY4matchedruntimefiles, notwhole
+ webSHA. Recorder11testsPASS eachrepo; combinedoperator/schedule/ACL/recorder27PASS.

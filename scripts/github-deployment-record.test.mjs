@@ -19,6 +19,14 @@ test('production and failure require their own explicit inputs', () => {
   assert.equal(validateRecord({...record, state: 'failure', verification: 'OBSERVED'}).state, 'failure');
   assert.throws(() => validateRecord({...record, state: 'failure'}));
 });
+
+test('scoped admin guidance does not claim a full-site release or weaken attestation', () => {
+  const guide = {...record, repository: 'EmBeHocCode/vynx', environment: 'production', scope: 'admin-guidance',
+    evidenceUrl: 'https://github.com/EmBeHocCode/vynx/actions/runs/123', environmentUrl: 'https://vynxcloud.me/cpanel/meow-ai'};
+  assert.equal(validateRecord(guide).scope, 'admin-guidance');
+  assert.throws(() => validateRecord({...guide, verification: 'OBSERVED'}));
+  assert.throws(() => validateRecord({...guide, environmentUrl: 'http://127.0.0.1:8080'}));
+});
 test('existing environment protections are never overwritten', async () => {
   const calls = [];
   const api = async (method, endpoint) => {calls.push([method, endpoint]); return {};};

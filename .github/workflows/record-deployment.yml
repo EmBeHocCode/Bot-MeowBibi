@@ -20,7 +20,7 @@ on:
       scope:
         description: Scope actually deployed, not necessarily the whole repository
         type: choice
-        options: [full-site, support-chat, admin-monthly-sales]
+        options: [full-site, support-chat, admin-monthly-sales, admin-guidance]
         required: true
       state:
         description: Observed result; inactive records rollback/retirement only

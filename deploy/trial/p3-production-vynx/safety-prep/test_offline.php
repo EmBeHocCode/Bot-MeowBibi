@@ -140,7 +140,10 @@ putenv('VYNX_ADMIN_REFERENCE_FILE='.$candidate.'/backend/services/admin-referenc
 ok(vynx_admin_reference_load()===null,'webroot bundle prohibited');
 putenv('VYNX_ADMIN_REFERENCE_FILE='.$bundleFile);
 // Synthetic private configuration/receipt fixtures, never production paths.
-$private=dirname($candidate).DIRECTORY_SEPARATOR.'reference-state-'.bin2hex(random_bytes(6));
+$fixtureRoot=getenv('VYNX_TEST_FIXTURE_ROOT') ?: dirname($candidate);
+$fixtureRoot=realpath($fixtureRoot);
+if($fixtureRoot===false||!is_dir($fixtureRoot))exit(90);
+$private=$fixtureRoot.DIRECTORY_SEPARATOR.'reference-state-'.bin2hex(random_bytes(6));
 mkdir($private,0700);
 $config=['enabled'=>true,'appRoot'=>$candidate,'storeRoot'=>$private,
     'approvedContentDigest'=>hash_file('sha256',$bundleFile),

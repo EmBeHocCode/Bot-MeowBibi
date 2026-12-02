@@ -1,5 +1,18 @@
 # cPanel guidance and financial containment: source-only handoff
 
+## Operational follow-up (2026-12-02)
+
+The coordinator subsequently applied the unchanged s7 four-file payload as scoped
+release `0a0de758576dfc6b` on Azure. SCP/private-file transport replaced stdin.
+Official dryrun106pins/writes0, rollback, apply and independent74synthetic server
+checks passed; no real DB/model/browser-session acceptance is implied. Private
+configuration is now enabled. Daily `VynxAdminReferenceRefresh` is installed,
+first run/independent verification passed, at approximately03:15 Vietnam time,
+PHP16MiB/60s/singleinstance. It renews identical approved-source evidence only.
+Runtime P3 tools remain off. The disabled templates below are frozen preparation
+inputs, not descriptions of current server configuration. Rollback must disable
+this owned task before restoring the two originals and disabling private config.
+
 ## Frozen inputs
 
 - Source audit: `../audit/admin-source-metadata-20261202.json`, observed `2026-12-02T14:38:39Z`. It is a deployed-source hash observation, NOT a whole-site deployed Git revision or runtime acceptance.

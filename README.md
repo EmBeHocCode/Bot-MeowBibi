@@ -131,7 +131,7 @@ Cần cấu hình agent/provider và tích hợp Vynx riêng; source PHP của t
 
 ## Kiểm thử
 
-### Kiến Thức Quản Trị (Đang Chuẩn Bị)
+### Kiến Thức Quản Trị (Đã Phát Hành Phạm Vi Hướng Dẫn)
 
 Đợt 02/12 đối chiếu 43 trang, 15 controller và 64 route quản trị; tuyển chọn
 35 mục hướng dẫn chỉ đọc từ 41 nhóm chức năng. Nội dung lọc theo quyền hiện tại,
@@ -142,11 +142,23 @@ quản trị tách khỏi hỗ trợ công khai, không chứa dữ liệu khác
 Nguồn thay đổi chuyển sang chờ rà soát, không tự học từ chat hay tự duyệt nội dung.
 Đây là cập nhật tài liệu có kiểm soát, **không phải huấn luyện lại Gemini**.
 
-**Chưa phát hành:** lần cài thử đã rollback về hai file gốc; cấu hình tài liệu đang
-tắt, chưa cài lịch tự động. Truyền gói lớn qua stdin của Windows OpenSSH bị treo
-lặp lại; script phát hành đã khóa `apply/resume` để không thử tiếp thiếu kiểm chứng.
-Các công cụ đọc dữ liệu thật P3 vẫn bị chặn bởi tài nguyên Azure. Chi tiết tiến độ
-và giới hạn kiểm thử ở `deploy/trial/PROGRESS.md`.
+**Đã áp dụng trên Azure ngày 02/12/2026:** bốn file PHP của release
+`0a0de758576dfc6b`, qua SCP và script riêng được kiểm hash. Dry-run xác minh
+106 nguồn với `writes=0`; kiểm tra source đang chạy đạt 74 ca giả lập, không dùng
+DB thật/model. Không restart hoặc đổi DB, key hay proxy. Chưa nghiệm thu hội thoại
+đăng nhập qua trình duyệt trong đợt này.
+
+Task `VynxAdminReferenceRefresh` chạy khoảng **03:15 giờ Việt Nam hằng ngày**,
+giới hạn PHP 16 MiB/60 giây/một phiên, đã chạy thử thành công. Nó chỉ gia hạn khi
+nguồn đã duyệt còn khớp; nguồn thay đổi chờ rà soát, không tự xuất dữ liệu mới.
+Rollback cần tắt riêng task này, vô hiệu cấu hình mới và khôi phục hai file gốc
+từ backup có hash. Không xóa DB hoặc các phiên chat.
+
+Hướng dẫn được PHP cPanel trả trực tiếp trước bridge Meow-AI cũ; **không phải
+chuyển toàn cPanel sang MeowBibi/P3**. Tra cứu số liệu thật P3, quản trị tự động
+và workflow ghi dữ liệu vẫn chưa bật. Bản phát hành đã có
+[deployment record phạm vi admin-guidance](https://github.com/EmBeHocCode/vynx/actions/runs/46923617215),
+không phải xác nhận deploy toàn website. Tiến độ chi tiết: `deploy/trial/PROGRESS.md`.
 
 ### Tra cứu quản trị P3 (Local/Staging, Chưa Phát Hành)
 

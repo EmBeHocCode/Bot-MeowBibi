@@ -8,10 +8,7 @@ import {fileURLToPath} from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const mode = process.argv[2];
-assert.ok(['audit', 'apply', 'resume', 'verify', 'rollback'].includes(mode));
-const liveMutationEnabled = false;
-assert.ok(!['apply', 'resume'].includes(mode) || liveMutationEnabled,
-  'BLOCKED: Windows large-stdin transport is not reliable; do not retry live mutations');
+assert.ok(['audit', 'preflight', 'apply', 'resume', 'verify', 'rollback'].includes(mode));
 const candidate = path.resolve(root, process.argv[3] || '');
 const release = path.resolve(root, process.argv[4] || '');
 assert.ok(candidate.startsWith(path.join(root, 'deploy/trial/p3-production-vynx/safety-prep/artifacts/')));
@@ -50,29 +47,59 @@ if (['apply', 'resume'].includes(mode)) {
   }
 }
 const remote = fs.readFileSync(path.join(root, 'deploy/trial/admin-reference-release.ps1'), 'utf8');
-// Keep the JSON out of PowerShell's parser/AST to bound transient audit memory.
-// Two newline-terminated frames avoid waiting for Windows OpenSSH stdin EOF.
-const script = JSON.stringify(packet) + '\n' + Buffer.from(remote).toString('base64') + '\n';
-const loader = Buffer.from(`$Mode='${mode}';$ReleaseId='${id}';$p=[Console]::ReadLine();$frame=[Console]::ReadLine();if(!$p -or !$frame){throw 'Input envelope missing'};$s=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($frame));$Packet=$p|ConvertFrom-Json;& ([ScriptBlock]::Create($s))`, 'utf16le').toString('base64');
-const result = spawnSync('ssh', ['-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=yes', '-o', 'ConnectTimeout=10',
-  'vynx-azure', `powershell -NoProfile -NonInteractive -EncodedCommand ${loader}`], {
-  input: script, encoding: 'utf8', windowsHide: true, timeout: 120000, maxBuffer: 2 * 1024 ** 2,
-});
+const nonce = crypto.randomBytes(6).toString('hex');
+const localTransport = path.join(evidence, `transport-${nonce}`);
+fs.mkdirSync(localTransport, {recursive: true});
+const packetRaw = Buffer.from(JSON.stringify(packet));
+assert.ok(packetRaw.length <= 524288);
+fs.writeFileSync(path.join(localTransport, 'packet.json'), packetRaw, {flag: 'wx'});
+fs.writeFileSync(path.join(localTransport, 'operator.ps1'), remote, {flag: 'wx'});
+const directoryName = `admin-reference-transport-${id}-${nonce}`;
+const remoteDirectory = `C:/Sites/VynxCloud-secrets/${directoryName}`;
+function sshCode(code) {
+  const encoded = Buffer.from(code, 'utf16le').toString('base64');
+  return spawnSync('ssh', ['-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=yes', '-o', 'ConnectTimeout=10',
+    '-o', 'ServerAliveInterval=5', '-o', 'ServerAliveCountMax=2', 'vynx-azure',
+    `powershell -NoProfile -NonInteractive -EncodedCommand ${encoded}`], {
+    encoding: 'utf8', windowsHide: true, timeout: 120000, maxBuffer: 2 * 1024 ** 2,
+  });
+}
+// Only this small command is encoded. No source or JSON travels through stdin.
+const prepared = sshCode(`$ErrorActionPreference='Stop';$ProgressPreference='SilentlyContinue';
+$parent='C:\\Sites\\VynxCloud-secrets';$target=Join-Path $parent '${directoryName}';
+$item=Get-Item -LiteralPath $parent;while($item){if($item.Attributes -band [IO.FileAttributes]::ReparsePoint){throw 'Reparse rejected'};$item=$item.Parent};
+$operator=[Security.Principal.WindowsIdentity]::GetCurrent().User.Value;
+function CheckAcl($p){foreach($a in (Get-Acl -LiteralPath $p).Access){$sid=$a.IdentityReference.Translate([Security.Principal.SecurityIdentifier]).Value;if($a.AccessControlType -eq 'Allow' -and $sid -notin @('S-1-5-18','S-1-5-32-544',$operator)){throw 'Private ACL rejected'}}};
+CheckAcl $parent;if(Test-Path -LiteralPath $target){throw 'Transport path exists'};
+[void][IO.Directory]::CreateDirectory($target);CheckAcl $target;`);
+assert.equal(prepared.status, 0, 'Private transport directory preparation failed: ' + String(prepared.stderr).slice(-800));
+const copied = spawnSync('scp', ['-B', '-o', 'StrictHostKeyChecking=yes', '-o', 'ConnectTimeout=10',
+  '-o', 'ServerAliveInterval=5', '-o', 'ServerAliveCountMax=2',
+  path.join(localTransport, 'packet.json'), path.join(localTransport, 'operator.ps1'),
+  `vynx-azure:${remoteDirectory}/`], {encoding: 'utf8', windowsHide: true, timeout: 30000});
+assert.equal(copied.status, 0, 'SCP transfer failed: ' + String(copied.stderr).slice(-800));
+const result = sshCode(`$ErrorActionPreference='Stop';$ProgressPreference='SilentlyContinue';
+$script='${remoteDirectory}/operator.ps1';
+if((Get-FileHash -LiteralPath $script -Algorithm SHA256).Hash.ToLowerInvariant() -ne '${sha(Buffer.from(remote))}'){throw 'Operator hash mismatch'};
+& $script -Mode '${mode}' -ReleaseId '${id}' -PacketFile '${remoteDirectory}/packet.json' -PacketSha '${sha(packetRaw)}';`);
 assert.equal(result.status, 0, 'Azure guarded step failed: ' + String(result.stderr).slice(-1000));
 const lines = result.stdout.trim().split(/\r?\n/).filter(line => line.startsWith('{'));
 assert.equal(lines.length, 1, 'Expected one sanitized evidence record');
 const record = JSON.parse(lines[0]);
+assert.equal(record.mode, mode === 'resume' ? 'apply' : mode, 'Requested and executed modes differ');
 fs.mkdirSync(evidence, {recursive: true});
 fs.writeFileSync(path.join(evidence, `${mode}-${Date.now()}.json`), JSON.stringify(record, null, 2), {flag: 'wx'});
 const {backups, ...summary} = record;
-if (mode === 'audit') {
+if (['audit', 'preflight'].includes(mode)) {
+  assert.equal(record.writes, 0, 'Read-only mode must not mutate application state');
   assert.equal(backups.length, 2);
   for (const item of backups) {
     const raw = Buffer.from(item.base64, 'base64');
     assert.equal(sha(raw), safety.baseline[item.path]);
     const target = path.join(evidence, 'source-backup', item.path);
     fs.mkdirSync(path.dirname(target), {recursive: true});
-    fs.writeFileSync(target, raw, {flag: 'wx'});
+    if (fs.existsSync(target)) assert.equal(sha(fs.readFileSync(target)), sha(raw), 'Existing local backup changed');
+    else fs.writeFileSync(target, raw, {flag: 'wx'});
   }
 } else {
   assert.equal(record.passed, true, 'Deployment verification failed; inspect private evidence');

@@ -7,7 +7,7 @@ import {fileURLToPath} from 'node:url';
 const REPOSITORIES = new Set(['EmBeHocCode/vynx', 'EmBeHocCode/Bot-MeowBibi']);
 const TASK = 'vps-release-record';
 const STATES = new Set(['in_progress', 'success', 'failure', 'error', 'inactive']);
-const SCOPES = new Set(['full-site', 'support-chat', 'admin-monthly-sales']);
+const SCOPES = new Set(['full-site', 'support-chat', 'admin-monthly-sales', 'admin-guidance']);
 
 function requireValue(condition, code) {
   if (!condition) throw Error(code);
