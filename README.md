@@ -184,6 +184,10 @@ kiểm thử offline không thay thế nghiệm thu Windows/HTTPS/quyền DB th�
 
 ### Theo Dõi Deployment
 
+Kết nối cPanel cũ tới Meow-AI đã được khôi phục qua Tailscale ngày 02/12/2026,
+giữ HTTPS và xác thực server-to-server. Kiểm tra capabilities đạt; đây không phải
+bản phát hành công cụ P3/MeowBibi trên dữ liệu thật hoặc nghiệm thu hội thoại mới.
+
 [Deployments](https://github.com/EmBeHocCode/Bot-MeowBibi/deployments) phân biệt
 `production`/`staging`, SHA, phạm vi và kết quả từng release. Workflow
 [Record verified deployment](https://github.com/EmBeHocCode/Bot-MeowBibi/actions/workflows/record-deployment.yml)

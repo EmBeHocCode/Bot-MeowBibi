@@ -1181,3 +1181,43 @@ production use or large knowledge ingestion.
   synthetic staging release only: deployment8228111736, workflow46897336283SUCCESS.
   Recording changes no server/DB and calls0models. Vynx production history remains
   pending provenance; tracking-only commits are NOT website deployments.
+
+## Existing cPanel connection diagnosis - 2026-12-02
+- User resumed panel work and supplied live connection-error screenshot. Prioritize
+  restoring LEGACY admin transport separately from dormant P3 production tools.
+- AWS old TS service active, loopback10001health200, unauthcapabilities401; Basjoo
+  support containers healthy. Azure knownNext3001capabilities502(fetchfailure).
+  Effective PHP/Next upstream URLs still UNKNOWN: private env not read.
+- Azure publicAWS3.25.155.199:443TCPtimeout; private100.116.247.49:443connects and
+  strictTLS/SNI ai.vynxcloud.me verified, then403. Nginx existing exactlegacyroutes
+  allow publicAzure4.193.101.70/oldoperator/loopback, notAzureTailscale100.118.136.32.
+  Azure no10001listener: Nextsource localhost10001fallback is unusable ifselected.
+- Prepared narrow two-routeACL patch locally,6/6unitchecksPASS; protects denyall,
+  unchangedupstream/unrelatedroutes, rawCRLF, refusesduplicate/broad/nestedconfig.
+  Human approval for private transport restoration requested; NOTapplied. No
+  credentialread/authenticatedprobe/model/DB/config/service/proxychange. Azure
+  latestfree104724KiB(~102.3MiB), stillbelowP3capacitygate.
+
+## Existing cPanel private connection restored - 2026-12-02
+- Human explicitly approved bounded Tailscale repair. Permitted internal projection
+  confirmed PHP launcher URL=https://ai.vynxcloud.me/api/web-chat, existing key
+  present; no secret values printed/persisted. Next is not this directPHProute,
+  so left Next configuration/process untouched.
+- Initial guarded ACL inspections stopped before writes: source has nested if and
+  limit_except method-deny blocks, invalidating flat/one-deny assumptions. Added
+  balanced-block scan and line-anchored addressdeny validation;8/8testsPASS,
+  including nested/security/methodguards. No live guard removed or weakened.
+- AWS exact2allowlines/60bytes added forAzure100.118.136.32 ONLYwebchat/capabilities.
+  Privatebackup /var/backups/meow-ai/cpanel-tailscale-20261202; nginx-t+reloadPASS,
+  oldAPIhealth200/Basjoohealth200/containerIDimagehealth+otherNginxsitesunchanged.
+  Unallowed AWS Tailscale source still403; no key still401 on allowed loopback.
+- Azure addedONLYhosts100.116.247.49 ai.vynxcloud.me, retained1160originalbytes
+  +hostsACL. Privatebackup underexistingVynxCloud-secrets/legacy-cpanel-tailscale-
+  20261202-142641-2f59ff80. StrictTLSprivatepreflight401; ordinaryDNSnowprivate,
+  strictTLSunauth401; existingkeyinmemorycapabilities200/serviceMeow-AI/
+  integrationvynx_admin_v1/actionsEnabledfalse. ActualDEPLOYEDPHPhelper
+  vynx_ai_bridge_config.ready=true/check_bridgePASS407ms withoutbootstrap/DB.
+- No PHP/Next/DB/service restarts, PIDsunchanged,0modelcalls/0customerDBreads.
+  Browserloggedinconnectioncheck/livechatNOTRUN. This restoresOLDTSadmintransport
+  only; MeowBibi support/P3tools/DBgrants/quotasunchanged. No fakeGitHubappdeployment
+  recorded for configuration-onlyhosts/ACL. Privatebackups retained forrollback.
