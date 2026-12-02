@@ -1221,3 +1221,35 @@ production use or large knowledge ingestion.
   Browserloggedinconnectioncheck/livechatNOTRUN. This restoresOLDTSadmintransport
   only; MeowBibi support/P3tools/DBgrants/quotasunchanged. No fakeGitHubappdeployment
   recorded for configuration-onlyhosts/ACL. Privatebackups retained forrollback.
+
+## Admin knowledge and financial containment - 2026-12-02 (NOT RELEASED)
+- Source inventory:41modules,43/43adminpages,15/15controllers,64routes;
+ 35guidance-onlyrecords,6excluded. Reviewed safe page links/inspect procedures,
+ per-record permissions, current identity and final-delivery revalidation. Missing
+ withdraw handler/shared Commerce+forum action evidence remain explicit gaps.
+- Frozen PHP s7 removes raw latest TOPUP/policy amounts from LLM context and
+ handles income/revenue/profit/period intent plus bounded user-only followups.
+ Existing today/queue handlers preserved; no new business SQL/tools/schema.
+ Private pinned guide+106source hashes and receipt updater prepared; content
+ changes need review, no training from chats, no scheduler installed.
+- Independently verified:Python490PASS/1Windows symlinkSKIP; isolated current-image
+ Linux479PASS(networknone/read-only/tmpfs/no live mounts); PHP326guidance/boundary
+ +44contextchecks+5packaginggroupsPASS; normalized35records/70guidance skills
+ acceptance108PASS(syntheticprincipals); refreshCLI6PASS; releaseoperator5PASS
+ (syntax/hash/ACL/rollback/local exact synthetic probe). No real model calls.
+- Azure audit106pinsPASS, local source-only backups saved under ignored
+ artifacts/admin-reference-release-0a0de758576dfc6b/source-backup/. Source install
+ initially reached private one-shot refresh, then post-install CLI probe failed
+ because operator probe omitted explicit lazy helper include. Automatic rollback
+ VERIFIED readonly793ca275... and finance5662c58d... restored; private config=false.
+ Corrected probe passed on a source-only synthetic layout; subsequent large-stdin
+ OpenSSH attempts stalled before source execution. Stopped retries per policy and
+ terminated ONLY our confirmed audit/resume loaders. No production process restart.
+- Final runtime:both original files unchanged, new helpers/private guide inert,
+ reference disabled, scheduler NOTinstalled,0modelcalls/0realbusinessDBqueries.
+ PHP/node/Caddy/MariaDB PIDs2032,2060,2084,2404,3624,4796unchanged. Azure last
+ bounded audit freeRAM91860KiB/disk35458093056B. P3 resource gate still NOTpassed.
+ apply/resume are source-disabled until a separately reviewed file-based private
+ staging transport is validated; do not rerun old stdin deploy variants. Remote
+ source-only backups retained at VynxCloud-secrets/admin-reference-release-
+ 0a0de758576dfc6b; no cleanup or deletion. No GitHub deployment success recorded.

@@ -131,6 +131,23 @@ Cần cấu hình agent/provider và tích hợp Vynx riêng; source PHP của t
 
 ## Kiểm thử
 
+### Kiến Thức Quản Trị (Đang Chuẩn Bị)
+
+Đợt 02/12 đối chiếu 43 trang, 15 controller và 64 route quản trị; tuyển chọn
+35 mục hướng dẫn chỉ đọc từ 41 nhóm chức năng. Nội dung lọc theo quyền hiện tại,
+chỉ dẫn trang xem và bước kiểm tra, không cấp quyền thao tác cho model. Bộ tài liệu
+quản trị tách khỏi hỗ trợ công khai, không chứa dữ liệu khách hoặc báo cáo tài chính.
+
+Đã có cơ chế xác minh lại hash nguồn và gia hạn tài liệu đã duyệt tối đa 48 giờ.
+Nguồn thay đổi chuyển sang chờ rà soát, không tự học từ chat hay tự duyệt nội dung.
+Đây là cập nhật tài liệu có kiểm soát, **không phải huấn luyện lại Gemini**.
+
+**Chưa phát hành:** lần cài thử đã rollback về hai file gốc; cấu hình tài liệu đang
+tắt, chưa cài lịch tự động. Truyền gói lớn qua stdin của Windows OpenSSH bị treo
+lặp lại; script phát hành đã khóa `apply/resume` để không thử tiếp thiếu kiểm chứng.
+Các công cụ đọc dữ liệu thật P3 vẫn bị chặn bởi tài nguyên Azure. Chi tiết tiến độ
+và giới hạn kiểm thử ở `deploy/trial/PROGRESS.md`.
+
 ### Tra cứu quản trị P3 (Local/Staging, Chưa Phát Hành)
 
 MVP dùng Console Vynx hiện có và contract `POST /api/internal/vynx-read-chat`.

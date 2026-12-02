@@ -9,15 +9,18 @@ import {fileURLToPath} from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const profile = process.argv[3] || 'staging';
-assert.ok(['staging', 'production-preparation'].includes(profile));
-const production = profile === 'production-preparation';
-const expectedPass = production ? 425 : 367;
-const target = path.join(root, production ? 'deploy/trial/artifacts/p3-production-readonly-20261202-r2'
+assert.ok(['staging', 'production-preparation', 'admin-knowledge'].includes(profile));
+const production = profile !== 'staging';
+const knowledge = profile === 'admin-knowledge';
+const expectedPass = knowledge ? 479 : production ? 425 : 367;
+const target = path.join(root, knowledge ? 'deploy/trial/artifacts/admin-knowledge-20261202-r3'
+  : production ? 'deploy/trial/artifacts/p3-production-readonly-20261202-r2'
   : 'deploy/trial/artifacts/p3-readonly-20261202-r2');
 const image = 'sha256:4fd89baf66dcb929bdf61ac9122ff83dd0436573c1f1533b13bc9be5a0e0747f';
 const names = ['backend', 'web', 'redis', 'qdrant', 'local-embed', 'crawler'].map(n => `basjoo-trial-${n}-1`);
 const tests = [
   ...(production ? ['test_vynx_production_read'] : []),
+  ...(knowledge ? ['test_vynx_admin_knowledge'] : []),
   'test_vynx_admin_read', 'test_vynx_admin_api', 'test_readonly_tool_selection',
   'test_llm_service', 'test_vynx_catalog', 'test_vynx_catalog_chat',
   'test_quick_support', 'test_quick_support_chat', 'test_reply_guidance_prompt',
@@ -28,6 +31,7 @@ const files = [
   'backend/services/vynx_admin_contracts.py', 'backend/services/vynx_admin_read.py',
   'backend/services/llm_service.py', 'backend/tests/admin_read_fakes.py',
   ...(production ? ['backend/api/vynx_production_read_chat.py', 'backend/services/vynx_production_read.py'] : []),
+  ...(knowledge ? ['backend/services/vynx_admin_knowledge.py', 'backend/services/vynx_admin_learning.py'] : []),
   'backend/tests/__init__.py', 'backend/tests/conftest.py',
   'backend/tests/catalog_fakes.py', 'backend/tests/qa_fakes.py',
   'backend/tests/fixtures/vynx_quick_support_sprint.json',
