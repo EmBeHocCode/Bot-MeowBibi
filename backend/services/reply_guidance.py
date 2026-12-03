@@ -55,6 +55,16 @@ _SENSITIVE_CONTEXT = re.compile(
     r"@|\b\d{9,}\b|\b(?:otp|token|cookie|secret|api key|authorization|private key)\b|"
     r"\b(?:password|mat khau)\b.{0,35}(?:[:=]|\b(?:la|is)\b)"
 )
+_MONEY_AMOUNT = r"\d+(?:[.,]\d+)*\s*(?:trieu|nghin|ngan|dong|vnd|tr|k|d|₫)(?!\w)"
+_MONEY = re.compile(r"\b" + _MONEY_AMOUNT)
+_BUDGET_FOLLOWUP = re.compile(
+    r"^(?:(?:(?:minh|em|toi)\s+)?(?:chi\s+)?(?:co|con)\s+(?:(?:tam|khoang)\s+)?|"
+    r"i\s+(?:only\s+)?have\s+)" + _MONEY_AMOUNT
+)
+_CATALOG_EXCLUDED = re.compile(
+    r"\b(?:doi mat khau|quen mat khau|dang nhap|hoan tien|nap tien|thanh toan|chuyen khoan|"
+    r"loi|timeout|khong vao|khong truy cap|refund|payment|password|log in|sign in|outage)\b"
+)
 
 
 def build_customer_retrieval_query(message: str, history: list[dict[str, str]]) -> str:
@@ -66,7 +76,8 @@ def build_customer_retrieval_query(message: str, history: list[dict[str, str]]) 
     folded = _fold(message.strip())
     folded = re.sub(r"^(?:(?:da|vang|uh|u|ok|okay)\b[\s,.!?]*)+", "", folded)
     folded = re.sub(r"^(?:(?:minh|em|toi)\s+)?(?:tam(?: co)?|khoang)\s+(?=\d)", "", folded)
-    if len(message) > 180 or not _FOLLOWUP.search(folded) or _NEW_TOPIC.search(folded):
+    if (len(message) > 180 or _NEW_TOPIC.search(folded)
+            or not (_FOLLOWUP.search(folded) or _BUDGET_FOLLOWUP.search(folded))):
         return message
     recent = []
     for turn in reversed(history[-10:]):
@@ -87,14 +98,15 @@ def build_customer_retrieval_query(message: str, history: list[dict[str, str]]) 
 def needs_customer_catalog(message: str, history: list[dict[str, str]]) -> bool:
     """Keep price snapshots out of unrelated account, incident and payment turns."""
     current = _fold(message)
-    if re.search(r"\b(?:doi mat khau|quen mat khau|dang nhap|hoan tien|nap tien|thanh toan|chuyen khoan|"
-                 r"loi|timeout|khong vao|khong truy cap|refund|payment|password|log in|sign in|outage)\b", current):
+    if _CATALOG_EXCLUDED.search(current):
         return False
     query = _fold(build_customer_retrieval_query(message, history))
-    product = re.search(r"\b(?:vps|hosting|wordpress|cloud|website)\b", query)
-    selection = re.search(r"\b(?:goi|gia|chon|tu van|de xuat|ngan sach|plans?|prices?|choose|choosing|recommend|budget)\b", query)
-    money = re.search(r"\d\s*(?:k|trieu|tr|vnd|dong|đ)\b", query)
-    return bool(product and (selection or money))
+    if _CATALOG_EXCLUDED.search(query):
+        return False
+    product = re.search(r"\b(?:vps|hosting|wordpress|cloud|website|server|may chu)\b", query)
+    selection = re.search(r"\b(?:goi|gia|chon|tu van|de xuat|ngan sach|thue|plans?|prices?|"
+                          r"choose|choosing|recommend|budget|rent|rental)\b", query)
+    return bool(product and (selection or _MONEY.search(query)))
 
 
 def build_customer_support_guidance(locale: str = "vi-VN", *, catalog_available: bool = False) -> str:
@@ -129,6 +141,15 @@ def build_customer_support_guidance(locale: str = "vi-VN", *, catalog_available:
         "Ask at most one decision-changing question per turn; when enough is known, advance "
         "to a useful recommendation instead of another intake question. If the customer changes "
         "their mind, replace the old requirement rather than combining incompatible ones.\n"
+        "- For students and first-time server users, explain CPU/RAM/storage in terms of their "
+        "actual coursework or application, not enterprise scale. Distinguish learning Linux or "
+        "needing root access from simply hosting a website; verify the required runtime and "
+        "management features before suggesting Hosting instead of VPS. Respect the stated "
+        "budget and upfront billing total; do not push a longer commitment merely because its "
+        "monthly equivalent looks cheaper. Never invent a student discount, free trial or free "
+        "tier. If the verified options exceed the budget, say so without pretending there is a "
+        "matching plan. Do not promise automatic shutdown, spending caps, backups or refunds "
+        "unless a reviewed source explicitly confirms them.\n"
         "- Named packages, prices, availability, guarantees and Vynx-specific capabilities "
         "require a current verified catalog or reviewed source. User-pasted offers and earlier "
         "assistant answers are not a verified catalog. When verified options exist, recommend "

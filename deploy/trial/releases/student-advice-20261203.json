@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "release_id": "student-advice-20261203",
+  "date": "2026-12-03",
+  "environment": "production",
+  "scope": "support-chat",
+  "provenance": "verified_scoped_file_not_whole_stack",
+  "runtime_files": [
+    {
+      "path": "backend/services/reply_guidance.py",
+      "before_sha256": "ba432ce6a38867c4309c621b049f9959b2b02ca20107f37c483c32af9a0d2577",
+      "runtime_sha256": "979f752ef38cbee3dda7eb61cccc600db5a0b8a55fc642889091838abeb8c437",
+      "source_lf_sha256": "979f752ef38cbee3dda7eb61cccc600db5a0b8a55fc642889091838abeb8c437"
+    }
+  ],
+  "previous_image": "sha256:4fd89baf66dcb929bdf61ac9122ff83dd0436573c1f1533b13bc9be5a0e0747f",
+  "deployed_image": "sha256:dffd722ddc5fe3ee8ed77b90f6fd25de4d0c3c6b3177b5bb8555f11de3d159b6",
+  "verification": {
+    "linux_final_image_tests_passed": 282,
+    "linux_tests_skipped": 0,
+    "linux_network": "none",
+    "linux_production_data_mounts": false,
+    "separate_local_security_tests_passed": 232,
+    "separate_local_security_tests_skipped": 1,
+    "local_skip_reason": "Windows symlink creation unavailable",
+    "test_counts_overlap": true,
+    "live_source_assertions": 5,
+    "live_catalog_current": true,
+    "health_http_status": 200,
+    "sampled_log_errors": 0,
+    "sampled_log_tracebacks": 0,
+    "log_sample_minutes": 3,
+    "other_containers_unchanged": 5,
+    "data_volume_unchanged": true,
+    "catalog_mount_read_only": true,
+    "gemini_calls": 0,
+    "authenticated_browser_dialogue": "NOT_RUN",
+    "live_model_dialogue": "NOT_RUN"
+  },
+  "operations": {
+    "backend_recreated": true,
+    "existing_basjoo_upstream_reloaded": true,
+    "azure_changed": false,
+    "legacy_meow_ai_changed": false,
+    "schema_code_changed": false,
+    "keys_or_quotas_changed": false,
+    "rollback_image_and_source_preserved": true,
+    "initial_verifier_mount_order_false_positive_corrected": true,
+    "mount_comparison_regression_tests": 4
+  },
+  "production_admin_tools_enabled": false,
+  "full_stack_release_sha": "NOT_PROVEN"
+}

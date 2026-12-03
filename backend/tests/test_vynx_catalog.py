@@ -270,3 +270,64 @@ def test_polite_and_approximate_followups_retain_customer_requirements(message):
 def test_old_shopping_context_does_not_make_every_new_turn_a_catalog_request(message):
     history = [{"role": "user", "content": "Mình muốn chọn gói VPS 200k/tháng."}]
     assert not needs_customer_catalog(message, history)
+
+
+@pytest.mark.parametrize("message", [
+    "VPS 200.000đ/tháng", "VPS 200.000₫/tháng", "VPS 150 nghìn/tháng",
+    "VPS 150 ngàn/tháng", "VPS 200000 đồng mỗi tháng", "VPS 0,2 triệu/tháng",
+    "Em là sinh viên, có 100 nghìn/tháng thuê máy chủ làm đồ án.",
+    "Em muốn thuê server học Linux khoảng 150k/tháng.",
+    "Sinh viên cần thuê máy chủ để thực hành.",
+    "I need a server for a student project, budget 100000 VND/month.",
+    "Which server can I rent for coursework?",
+])
+def test_student_server_requests_and_vietnamese_currency_load_verified_catalog(message):
+    assert needs_customer_catalog(message, [])
+
+
+@pytest.mark.parametrize("message", [
+    "Em có 100k/tháng", "Mình chỉ có khoảng 150 nghìn/tháng",
+    "Em chỉ còn 200.000đ", "I only have 100000 VND per month",
+])
+def test_budget_answer_keeps_owning_customer_requirements_without_model_claims(message):
+    history = [{"role": "user", "content": "Em muốn thuê máy chủ làm đồ án."},
+               {"role": "assistant", "content": "MODEL_PRICE_NOT_A_SOURCE"}]
+    query = build_customer_retrieval_query(message, history)
+    assert query.startswith(message)
+    assert "thuê máy chủ" in query
+    assert "MODEL_PRICE_NOT_A_SOURCE" not in query
+    assert needs_customer_catalog(message, history)
+    assert not needs_customer_catalog(message, [])
+
+
+@pytest.mark.parametrize("message", [
+    "Máy chủ của mình bị lỗi, giá gói là 150k/tháng",
+    "Server timeout; I paid 100000 VND per month.",
+    "Mình đã thanh toán 200.000đ cho VPS rồi",
+    "Em muốn đổi mật khẩu máy chủ 150k",
+    "My server password is not working, which plan was I on?",
+    "Ngân sách mua laptop làm đồ án 5 triệu", "Đồ án của em là gì?",
+    "Server báo 500", "My server is down", "Nghĩa của từ server là gì?",
+])
+def test_student_intake_does_not_turn_account_or_incident_help_into_sales(message):
+    assert not needs_customer_catalog(message, [])
+
+
+@pytest.mark.parametrize("latest", [
+    "Máy chủ của mình bị timeout.", "Mình cần đổi mật khẩu máy chủ.",
+    "I need help with my server password.", "Mình đã thanh toán VPS.",
+])
+def test_budget_like_followup_after_account_or_incident_is_not_a_sales_turn(latest):
+    history = [{"role": "user", "content": "Em muốn thuê máy chủ làm đồ án."},
+               {"role": "user", "content": latest}]
+    assert not needs_customer_catalog("Em có 100k/tháng", history)
+
+
+@pytest.mark.parametrize("locale", ["vi-VN", "en-US"])
+@pytest.mark.parametrize("catalog_available", [False, True])
+def test_student_advice_keeps_budget_and_provisioning_boundaries(locale, catalog_available):
+    rules = build_customer_support_guidance(locale, catalog_available=catalog_available)
+    assert "students and first-time server users" in rules
+    assert "student discount" in rules and "upfront" in rules
+    assert "required runtime" in rules
+    assert "Do not promise automatic shutdown" in rules

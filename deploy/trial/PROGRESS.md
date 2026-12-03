@@ -1198,6 +1198,31 @@ production use or large knowledge ingestion.
   credentialread/authenticatedprobe/model/DB/config/service/proxychange. Azure
   latestfree104724KiB(~102.3MiB), stillbelowP3capacitygate.
 
+## Student-focused improvement batch - 2026-12-03
+- Scope: practical student advice, verified admin reads, operational alerts and
+  demonstrable access control; no enterprise-scale rebuild or autonomous writes.
+- Reproduced catalog-trigger omissions for Vietnamese currency and server/may-chu
+  wording; fixed in reply_guidance.py with owning-user budget followups. Added
+  student/root/runtime/upfront-budget guidance without invented student discounts.
+- Source-only scratch tests: support265PASS; separate auth/identity/admin suites
+  232PASS/1Windows-symlinkSKIP. Counts overlap; do not add them into a unique total.
+- AWS final-image network-none/read-only/synthetic acceptance282PASS,0SKIP,
+  0provider/model calls. Released ONLY reply_guidance.py as student-advice-20261203;
+  prior image/source retained. Backend recreated, existing Basjoo Nginx reloaded;
+  five other containers/data mounts and legacy Meow-AI/guide timer unchanged.
+- Postflight:health200,exact runtime hash,current public catalog valid,five pure
+  live-source assertionsPASS,noERROR/traceback in sampled3minlogs. Initial verifier
+  falsely treated Docker mount order as drift; order-only normalization4testsPASS,
+  all mount fields/RW/source/volume checks retained; independent verifyPASS.
+- No live Gemini dialogue/user-browser acceptance in this batch; mocked dialogue
+  success is not a guarantee of model answer quality. No key/schema/quota change.
+- Vynx local heartbeat hardening106synthetic checksPASS,SQL+21aggregate keys
+  preserved. NOT deployed:production reconciliation runner/clock convention still
+  unverified; release would also require approved-guide source-pin renewal.
+- HostCPU/RAM monitoring is not per-customer VM telemetry; disk collection,
+  proactive resource alerts and real admin P3 reads are not claimed complete.
+  P3 remainsOFF; prior Azure capacity/Windows/TLS/restricted-DB gates still apply.
+
 ## Existing cPanel private connection restored - 2026-12-02
 - Human explicitly approved bounded Tailscale repair. Permitted internal projection
   confirmed PHP launcher URL=https://ai.vynxcloud.me/api/web-chat, existing key

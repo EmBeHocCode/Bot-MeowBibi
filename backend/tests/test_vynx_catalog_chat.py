@@ -55,6 +55,84 @@ async def test_validated_catalog_reaches_prompt_without_changing_customer_messag
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("endpoint", ["/api/v1/chat", "/api/v1/chat/stream"])
+async def test_student_budget_followup_uses_current_catalog_in_both_transports(
+    public_client, default_agent_id, monkeypatch, tmp_path, endpoint
+):
+    path = await configure_catalog(default_agent_id, monkeypatch, tmp_path)
+    captured = []
+
+    class Model:
+        async def chat_completion(self, **kwargs):
+            captured.append(kwargs["messages"])
+            yield "Mình sẽ đối chiếu nhu cầu với thông tin đã xác minh; chưa thực hiện thao tác. "
+            yield "[[vynx:vps-plans]]"
+
+        def get_last_usage(self):
+            return None
+
+    monkeypatch.setattr(endpoints, "get_llm_service", lambda **_: Model())
+    session_id = None
+    prompts = ["Em muốn thuê máy chủ làm đồ án.", "Em có 100 nghìn/tháng", "Vậy gói nào phù hợp?",
+               "Mình muốn đổi mật khẩu."]
+    for index, message in enumerate(prompts):
+        if index == 2:
+            data = json.loads(path.read_text(encoding="utf-8"))
+            data["plans"][0]["price_vnd"] = 135000
+            data["revision"] = "student-updated-source"
+            path.write_text(json.dumps(data), encoding="utf-8")
+        response = await public_client.post(endpoint, json={
+            "agent_id": default_agent_id, "visitor_id": "student-dialogue-fixture",
+            "session_id": session_id, "message": message, "locale": "vi-VN",
+        })
+        assert response.status_code == 200
+        if endpoint.endswith("stream"):
+            events = [json.loads(line[6:]) for line in response.text.splitlines() if line.startswith("data: ")]
+            assert "event: error" not in response.text
+            done = next(event for event in events if "session_id" in event)
+        else:
+            done = response.json()
+        session_id = done["session_id"]
+        system = captured[-1][0]["content"]
+        assert captured[-1][-1] == {"role": "user", "content": message}
+        assert len([turn for turn in captured[-1] if turn["role"] == "user"]) == index + 1
+        assert "students and first-time server users" in system
+        if index < 3:
+            assert "Server-validated public catalog" in system
+        else:
+            assert "Server-validated public catalog" not in system
+        if index == 1:
+            assert '"price_vnd":120000' in system
+        if index == 2:
+            assert '"price_vnd":135000' in system
+            assert '"price_vnd":120000' not in system
+    assert len(captured) == 4
+
+
+@pytest.mark.asyncio
+async def test_student_budget_does_not_import_another_visitors_server_requirements(
+    default_agent_id, monkeypatch, tmp_path
+):
+    await configure_catalog(default_agent_id, monkeypatch, tmp_path)
+    from models import ChatMessage, ChatSession
+
+    async with database.AsyncSessionLocal() as db:
+        session = ChatSession(agent_id=default_agent_id, session_id="student-owner-only",
+                              visitor_id="student-owner", locale="vi-VN")
+        db.add(session)
+        await db.flush()
+        db.add(ChatMessage(session_id=session.id, role="user", content="Em muốn thuê máy chủ làm đồ án."))
+        await db.commit()
+        result = await endpoints.prepare_chat_request(ChatRequest(
+            agent_id=default_agent_id, session_id=session.session_id,
+            visitor_id="different-student", message="Em có 100 nghìn/tháng", locale="vi-VN",
+        ), make_http_request(), db)
+    assert result["session"].session_id != "student-owner-only"
+    assert not result["vynx_catalog"].available
+    assert "Em muốn thuê máy chủ làm đồ án." not in str(result["messages"])
+
+
+@pytest.mark.asyncio
 async def test_public_request_params_cannot_replace_server_catalog(default_agent_id, monkeypatch, tmp_path):
     await configure_catalog(default_agent_id, monkeypatch, tmp_path, corrupt=True)
     async with database.AsyncSessionLocal() as db:
