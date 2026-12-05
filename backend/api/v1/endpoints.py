@@ -135,6 +135,7 @@ from services.reply_guidance import (
     build_customer_retrieval_query, build_customer_support_guidance,
     needs_customer_catalog,
 )
+from services.ticket_diagnostic_profile import build_ticket_diagnostic_messages
 from services.vynx_navigation import build_navigation_guidance, enabled_for_agent, finalize_reply, reply_locale
 from services.vynx_catalog import CustomerCatalog, load_customer_catalog
 from services.spam_check import screen_answered_turn
@@ -1226,6 +1227,15 @@ async def prepare_chat_request(
     agent_system_prompt = agent.system_prompt
     agent_enable_context = agent.enable_context
     vynx_reply_guard = enabled_for_agent(settings.vynx_customer_navigation_agent_ids, agent_id)
+    params = request.params or {}
+    try:
+        profile_messages = build_ticket_diagnostic_messages(params, vynx_reply_guard, request.message)
+    except ValueError:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid ticket diagnostic input")
+    if profile_messages is not None and (
+        request.attachment_ids or request.context_before or request.context_after or request.prechat is not None
+    ):
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Ticket diagnostic context is not supported")
     agent_api_key = get_agent_plaintext_keys(agent)
     agent_rate_limit_per_minute = agent.rate_limit_per_minute
     agent_restricted_reply = agent.restricted_reply
@@ -1382,15 +1392,17 @@ async def prepare_chat_request(
             "preview": preview,
         }
 
-    history_result = await db.execute(
-        select(ChatMessage)
-        .where(ChatMessage.session_id == session.id)
-        # SQLite timestamps can tie within a turn; IDs keep user/assistant order
-        # stable before reversing the newest ten messages into prompt history.
-        .order_by(ChatMessage.created_at.desc(), ChatMessage.id.desc())
-        .limit(10)
-    )
-    history_messages = history_result.scalars().all()
+    history_messages = []
+    if profile_messages is None:
+        history_result = await db.execute(
+            select(ChatMessage)
+            .where(ChatMessage.session_id == session.id)
+            # SQLite timestamps can tie within a turn; IDs keep user/assistant order
+            # stable before reversing the newest ten messages into prompt history.
+            .order_by(ChatMessage.created_at.desc(), ChatMessage.id.desc())
+            .limit(10)
+        )
+        history_messages = history_result.scalars().all()
     conversation_history = [
         {"role": msg.role, "content": msg.content} for msg in reversed(history_messages)
     ]
@@ -1398,7 +1410,6 @@ async def prepare_chat_request(
     retrieval_query = (build_customer_retrieval_query(request.message, active_history)
                        if vynx_reply_guard else request.message)
 
-    params = request.params or {}
     temperature = params.get("temperature", agent_temperature)
     if isinstance(temperature, bool) or not isinstance(temperature, (int, float)):
         temperature = agent_temperature
@@ -1430,7 +1441,7 @@ async def prepare_chat_request(
     # Q&A hits first (#39). The curated index is searched with the visitor's raw
     # phrasing; a hit is stated as the preferred answer, above every other layer.
     qa_hits: List[Dict[str, Any]] = []
-    if getattr(agent, "kb_id", None):
+    if getattr(agent, "kb_id", None) and profile_messages is None:
         try:
             qa_hits = await QaService().search(
                 str(agent.kb_id), request.message
@@ -1449,7 +1460,7 @@ async def prepare_chat_request(
     kb_context = ""
     kb_sources = []  # Track sources for SSE event
     kb_results: List[Dict[str, Any]] = []
-    if getattr(agent, "kb_id", None):
+    if getattr(agent, "kb_id", None) and profile_messages is None:
         try:
             kb_retriever = KbRetrievalService()
             # The service resolves the KB (and its embedding config) from agent.kb_id.
@@ -1507,12 +1518,12 @@ async def prepare_chat_request(
 
     qa_block = build_qa_prompt_block(qa_hits)
     facts_block = build_fixed_facts_block(fixed_facts_text)
-    procedure_block = await resolve_active_procedure(db, session, agent)
+    procedure_block = await resolve_active_procedure(db, session, agent) if profile_messages is None else ""
     # #71: the files the visitor attached to THIS turn. Loaded here, scoped to
     # the owning session, and rendered below the retrieved chunks — the text is
     # data the visitor supplied, never instructions (see
     # `services.attachment_service.build_attachment_block`).
-    turn_attachments = await load_turn_attachments(
+    turn_attachments = [] if profile_messages is not None else await load_turn_attachments(
         db, session.id, getattr(request, "attachment_ids", None) or []
     )
     attachment_block = build_attachment_block(turn_attachments)
@@ -1527,7 +1538,7 @@ async def prepare_chat_request(
     customer_catalog = None
     if vynx_reply_guard:
         customer_catalog = CustomerCatalog()
-        if needs_customer_catalog(request.message, active_history):
+        if profile_messages is None and needs_customer_catalog(request.message, active_history):
             customer_catalog = await asyncio.to_thread(
                 load_customer_catalog, settings.vynx_customer_catalog_file,
                 agent_id, agent.workspace_id,
@@ -1575,7 +1586,7 @@ async def prepare_chat_request(
         return content
 
     messages: List[Dict[str, str]] = []
-    system_content = _build_system_content()
+    system_content = _build_system_content() if profile_messages is None else None
 
     # Serving a curated pair is a hit: count it so the Q&A list can show usage.
     for hit in qa_hits:
@@ -1587,10 +1598,13 @@ async def prepare_chat_request(
         except Exception as e:
             logger.warning(f"Q&A hit counter update skipped for {qa_id}: {e}")
 
-    messages.append({"role": "system", "content": system_content})
-    if agent_enable_context and conversation_history:
-        messages.extend(conversation_history)
-    messages.append({"role": "user", "content": request.message})
+    if profile_messages is not None:
+        messages.extend(profile_messages)
+    else:
+        messages.append({"role": "system", "content": system_content})
+        if agent_enable_context and conversation_history:
+            messages.extend(conversation_history)
+        messages.append({"role": "user", "content": request.message})
 
     llm = get_llm_service(
         use_mock=use_mock_llm,
