@@ -1,6 +1,16 @@
 # Ticket Deep Checkpoint
 
+## Final Status 2026-12-06
+
+- PARTIAL / BLOCKED, not a completed ticket-deep feature. New grounded synthetic budget used exactly 3/3, all accepted. AWS closed-writer W3 is live/verified; source commits `5c53d6a` and `ad79347` are pushed. Final B11 packages and actual Azure PHP OFF/ON proof passed, but the new Azure deep worker is NOT activated.
+- Guarded cutover failed due the optional `Settings.Enabled` XML serialization difference. Old-only recovery passed with exact config/source/action/settings preservation. Natural OLD run `2026-12-05T22:25:25Z` followed recovery journal `22:25:23.235Z`, and was verified Ready / LastTaskResult=0. This is old-worker availability, not a new customer-reply E2E.
+- Corrected R2 cutover operator is preparation only. Supplemental local Windows verification was denied by execution policy and is NOT_RUN; no bypass, alternate loader, blocked-test transfer or further deep activation. Historical c160 244/39 tests are NOT proof that R2 passed. Required next gate is legitimate verification of the corrected normalization, followed by guarded cutover and postchecks.
+- Runtime configs, secrets, DBs and evaluation artifacts remain outside Git. Unrelated dirty docs/preparation remain untouched. All failed release/restore receipts are retained; no failure has been relabeled successful.
+- Direct human requested shutdown after completion: mode NON_FORCED. Shutdown is WITHHELD because full rollout is incomplete. Do not force-close apps, create shutdown timers, kill other workloads or change sleep settings. Keep this PC on; no shutdown request has been issued.
+
 ## Grounded reference approval 2026-12-06
+
+- Latest direct human instruction: shut down this LOCAL PC after this task is complete. Per-assignment mode is NON_FORCED. Do not shut down with a failed/blocking required gate, unfinished task-owned operation, known unrelated workload or unsaved document. Do not use `/f`, timers, process-killing loops, or change sleep settings. The coordinator in this chat alone owns the final shutdown request after saving the final handoff.
 
 - Direct human approved NEW maximum three synthetic Gemini attempts AFTER grounded source and isolated tests pass. New budget 0/3; previous batch stopped at 3/4 and its unused request is retired, not transferable.
 - W3 fixed public-reference candidate built over immutable W2; only knowledge helper content changed, endpoint/parser/permissions/body guards unchanged. Root and exact candidate ten standalone groups PASS, zero model/DB calls.
@@ -16,6 +26,15 @@
 - Final actual Azure PHP 8.2.34 OFF/ON proof PASS, receipt SHA `afc22555f457e25978522a4390d5b3a16cc8ec507c98c6e83ce3bf10b7952dba`; manifest-only flag difference verified, zero DB/network/model/runtime-config reads. Actual captured customer renderer 43 checks for each of three accepted bodies PASS (18 screenshots); not authenticated live E2E.
 - Backend source committed/pushed `5c53d6a` (three scoped Python files). Private worker source staged separately; Git-index archive build reproduces exact OFF manifest and full offline suites with no ignored-original-artifact dependency. Byte-sensitive PHP/JSON/fixture sources are preserved across platforms.
 - Fresh Azure read-only preflight: all 13 production pins and old worker pin match; existing scope/watermarks 54/263, cursor 59, task Ready/last result 0, SYSTEM principal and task invariants captured. Guide/core processes unchanged, RAM about 2.1 GiB available. Operator/fault-proof preparation remains pending before any cutover; source publication is not activation.
+
+- Private worker sources committed/pushed `ad79347`. Frozen cutover operator `c160852efd48cfd22c0b5a3a1c2c9b01ed714fac8a8477edc8a42094d7d90b94` received owner PS5 244 checks/39 injected faults and nine proof checks; independent source/courier review found no blocking delta. Extra independent local PS5 `-File` proof test was NOT_RUN because execution policy denied it before execution; no override or alternate loader attempted.
+- Inert private Azure package staged and `--check` passed (33 pins, no DB/model). A subsequent apply was BLOCKED by `Task cutover window`: read-only diagnosis found NextRunTime in the past by 31 seconds. No journal, backup or new config existed; old config bytes unchanged, enabled revision 1, old task Ready/last 0. STOP cutover retries; scheduler-clock/trigger metadata diagnosis is pending. Do not claim private worker activated or assume stale LastTaskResult proves a new run.
+
+- Scheduler samples later proved NextRunTime advances but can lag; global two AI option flags were verified TRUE via a read-only options query (zero customer rows). One condition-driven same-process invocation of the unchanged frozen operator was attempted; all original guards remained. It returned BLOCKED, and further applies are stopped.
+- Latest verified failure boundary: journal BACKED_UP, everEnabled=false, backup exists, old config unchanged/enabled, task DISABLED with OLD action/last result 0, new config ABSENT. No new worker enabled. Priority is guarded recovery of the old owned task, after identifying the exact failed assertion; do not guess, waive unknown drift, retry deployment or shut down while recovery is incomplete.
+
+- Exact cause of the second failure: Windows exports default `Settings.Enabled=true` as an omitted node, but disabling creates an explicit false node. The old fingerprint normalized only existing nodes, so it falsely reported drift and prevented its own automatic restoration. Other task XML/settings/SDDL were confirmed unchanged; the original frozen operator is not modified or retrospectively marked successful.
+- Narrow old-only recovery `7137d10b1d57bd0872f69c4deb3da06f77a00a9a3af801146f23f598c57d16a9` independently source-reviewed. Actual VM RECOVERY_PREFLIGHT passed zero-write old/new source pins, private ACL, backup raw fingerprint, exact old config/cursor, namespace-aware task comparison and no active worker/lock checks. One old-task enable is authorized within recovery scope; success is pending its actual result and natural scheduled run. Local supplemental recovery unit script was NOT_RUN after execution-policy denial, without bypass or transferring that blocked test.
 
 - Scope: autonomous ordinary Console Ticket business support, preserving human takeover.
 - Ownership: private worker preparation plus scoped Basjoo endpoint/helper prerequisites; existing all_new/n4/u6 freezes and the production ticket worker remain unchanged.
