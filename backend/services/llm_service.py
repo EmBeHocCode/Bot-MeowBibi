@@ -115,11 +115,16 @@ def skips_openai_temperature(model: str) -> bool:
 async def retry_llm_operation(
     operation_name: str,
     operation: Callable[[], Awaitable[T]],
+    *,
+    max_attempts: Optional[int] = None,
 ) -> T:
     """Retry transient provider failures with exponential backoff and jitter."""
+    if max_attempts is not None and (type(max_attempts) is not int or max_attempts != 1):
+        raise ValueError("Only a one-attempt reduction is supported")
+    attempt_limit = settings.llm_retry_attempts if max_attempts is None else min(settings.llm_retry_attempts, 1)
     last_error: Optional[Exception] = None
 
-    for attempt in range(1, settings.llm_retry_attempts + 1):
+    for attempt in range(1, attempt_limit + 1):
         try:
             return await operation()
         except Exception as error:
@@ -127,7 +132,7 @@ async def retry_llm_operation(
             if not isinstance(classified, (ProviderRateLimitedError, ProviderUnavailableError)):
                 raise classified from error
             last_error = classified
-            if attempt >= settings.llm_retry_attempts:
+            if attempt >= attempt_limit:
                 raise classified from error
 
             delay_cap = min(
@@ -140,7 +145,7 @@ async def retry_llm_operation(
                 operation_name,
                 classified.code,
                 attempt,
-                settings.llm_retry_attempts,
+                attempt_limit,
                 delay,
             )
             await asyncio.sleep(delay)
@@ -239,6 +244,7 @@ class BaseLLMService(ABC):
         stream: bool = True,
         temperature: Optional[float] = None,
         max_tokens: Optional[int] = None,
+        single_attempt: bool = False,
     ) -> AsyncGenerator[str, None]:
         """
         聊天完成接口
@@ -282,6 +288,7 @@ class MockLLMService(BaseLLMService):
         stream: bool = True,
         temperature: Optional[float] = None,
         max_tokens: Optional[int] = None,
+        single_attempt: bool = False,
     ) -> AsyncGenerator[str, None]:
         """
         Mock 聊天完成
@@ -390,6 +397,7 @@ class OpenAIProvider(BaseLLMService):
         stream: bool = True,
         temperature: Optional[float] = None,
         max_tokens: Optional[int] = None,
+        single_attempt: bool = False,
     ) -> AsyncGenerator[str, None]:
         """
         OpenAI 聊天完成
@@ -432,6 +440,7 @@ class OpenAIProvider(BaseLLMService):
             response = await retry_llm_operation(
                 "openai-compatible chat request",
                 create_response,
+                max_attempts=1 if single_attempt is True else None,
             )
 
             if stream:
@@ -542,6 +551,7 @@ class OpenAINativeProvider(BaseLLMService):
         stream: bool = True,
         temperature: Optional[float] = None,
         max_tokens: Optional[int] = None,
+        single_attempt: bool = False,
     ) -> AsyncGenerator[str, None]:
         """
         OpenAI 聊天完成
@@ -577,6 +587,7 @@ class OpenAINativeProvider(BaseLLMService):
             response = await retry_llm_operation(
                 "openai-native chat request",
                 create_response,
+                max_attempts=1 if single_attempt is True else None,
             )
 
             if stream:

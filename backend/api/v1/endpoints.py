@@ -1616,6 +1616,7 @@ async def prepare_chat_request(
         "sources": kb_sources,  # Include KB sources for SSE event
         "temperature": temperature,
         "max_tokens": max_tokens,
+        "single_attempt": params.get("single_attempt") is True,
         # #42: the retrieval signals are threaded through instead of being
         # re-queried at persistence time, so `confidence` is exactly the score
         # that shaped this prompt.
@@ -1993,6 +1994,7 @@ async def chat(
             stream=True,
             temperature=temperature,
             max_tokens=max_tokens,
+            **({"single_attempt": True} if chat_context.get("single_attempt") is True else {}),
         ):
             reply_parts.append(chunk)
     except Exception:
@@ -2287,6 +2289,7 @@ async def chat_stream(
                 stream=True,
                 temperature=temperature,
                 max_tokens=max_tokens,
+                **({"single_attempt": True} if chat_context.get("single_attempt") is True else {}),
             ).__aiter__()
             logger.info(
                 "chat_stream stream created agent_id=%s session_id=%s stream_create_ms=%.1f",
