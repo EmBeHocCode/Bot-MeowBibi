@@ -1,0 +1,27 @@
+{
+    "status": "LOCAL_ONLY_NOT_DEPLOYED",
+    "derivedFromN4": "814ca1c4c60a3ffb207979148f38f0caeca68307846ff7687c2a31a3ace5b4fa",
+    "outputs": {
+        "backend/services/ticket_auto.php": "b6be3a9852b8a59aefe66b40d3d9ffcbc913cc5f198b504d9f5987e5207790d8",
+        "backend/services/ticket_business_context.php": "b2926558e947cda735ba187403fe2abdc8a93fac1075c2a7ebd67e1207e71e97",
+        "backend/services/ticket_console_reply.php": "dc096e9f9cc9a76ba7bb8a8ef9bb2246cc154e6d27fb3a63b7f10b235738496e",
+        "backend/services/ticket_workflow_business.php": "6b626af883591cba1b963c5eef41b18a418dda660ca605cdefc96d990fcaccb5"
+    },
+    "declarationDependencies": {
+        "admin_permissions.php": "8540d07ab7acbd543d9dfc743f5133bdbbab9e8ec8da743b6ab517e5e2eb00eb",
+        "notifications.php": "1f6eb82be38d189a8ce650f97771036b3bc00a5694066b5cccb97fb0b421a3b9",
+        "ticket_console_reply.php": "cc1be66a2739d8c6ffd4bee1bafd50b280db41e987bfcb42ddc044f632e9ffdc"
+    },
+    "tests": {
+        "test-all-fixture.php": "a6561bbfc0976b48f91eeb35d8c30f5cf0a9526e9f7c8c9a0232cd320a09f982",
+        "test-all.php": "f4c5fa85733acb474d1b019415c856e02736bd0ee416b4d2ea19dddeffa53089",
+        "test-context.php": "07b29582d66cc8822452d28959f2b43531bd1268cc8953b2865f646f4085185d",
+        "test-legacy-case.php": "1e8031cefde113f019a6bdc9420aca75ad0bb589faf4714ee2b603f0db47062f",
+        "test-legacy.py": "61e462a4857f6be43da4e8ff4d62f463f7a934cce3f5c8becf2d6d416588d11f",
+        "test-lib.php": "b955d150b04d85aa26d810a530b4ddcde77d674df9485169ff65d2394deef845",
+        "test-run.py": "cc48e795bc794ceb5532359e4c18197c60a0a1151b742dc2f4cc94ed7a258253"
+    },
+    "schemaChanges": false,
+    "webrootChanges": false,
+    "modelCalls": 0
+}

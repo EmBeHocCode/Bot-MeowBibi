@@ -1,0 +1,7 @@
+artifacts/
+__pycache__/
+!lib/
+!lib/*.php
+!tests/fixtures/adapter/tests/test-*.py
+!backend-overlay/test_wire_contract.py
+!backend-overlay/test_operator.py

@@ -1,0 +1,24 @@
+{
+  "origin": "https://vynxcloud.me",
+  "reviewed_at": "2026-12-01",
+  "paths": [
+    "/", "/cronjob", "/customer/affiliate", "/customer/balance", "/customer/deposit",
+    "/customer/history/cronjob", "/customer/history/hosting", "/customer/history/vps",
+    "/customer/invoice", "/customer/log", "/customer/notifications", "/customer/notifications#email-preferences",
+    "/customer/orders", "/customer/payments", "/customer/profile", "/customer/reviews",
+    "/customer/security", "/customer/security#account-2fa", "/customer/security#account-password",
+    "/customer/security#login-sessions", "/customer/ticket", "/deposit", "/forgot-password",
+    "/forum", "/forum#forum-chat", "/home", "/home?tab=hosting", "/home?tab=vps",
+    "/login", "/policies", "/policies/payment-refund", "/register", "/reviews"
+  ],
+  "shortcuts": {
+    "payment-refund": {"path": "/policies/payment-refund", "vi": "Thanh toán và hoàn tiền", "en": "Payment and refund policy"},
+    "support": {"path": "/customer/ticket", "vi": "Yêu cầu hỗ trợ", "en": "Support tickets"},
+    "vps-list": {"path": "/customer/history/vps", "vi": "VPS đã mua", "en": "Your VPS services"},
+    "vps-plans": {"path": "/home?tab=vps", "vi": "Gói Cloud VPS", "en": "Cloud VPS plans"},
+    "password-change": {"path": "/customer/security#account-password", "vi": "Đổi mật khẩu", "en": "Change password"},
+    "password-reset": {"path": "/forgot-password", "vi": "Quên mật khẩu", "en": "Reset password"},
+    "login": {"path": "/login", "vi": "Đăng nhập", "en": "Sign in"},
+    "policies": {"path": "/policies", "vi": "Chính sách", "en": "Policies"}
+  }
+}
