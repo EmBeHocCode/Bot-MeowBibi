@@ -43,6 +43,7 @@ def main():
         "policy": [str(package / "tests.php"), str(package / "baseline")],
         "transport": [str(package / "test-transport.php"), str(package / "tests/support/basjoo_trial.php")],
         "cycle": [str(package / "test-cycle.php"), str(package / "tests/adapter"), str(package / "baseline")],
+        "reference": [str(package / "test-reference.php"), str(package)],
     }
     results = {}
     for name, parameters in suites.items():

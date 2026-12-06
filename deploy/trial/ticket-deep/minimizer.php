@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__.'/knowledge.php';
 
 // Private references are for the trusted ownership adapter only, never for the model.
 function vynx_ticket_deep_minimize(array $transcript): array
@@ -11,6 +12,7 @@ function vynx_ticket_deep_minimize(array $transcript): array
     }
     $customers = [];
     $botTurns = 0;
+    $referencePrompts = 0;
     $sensitive = vynx_ticket_triage_sensitive($transcript['subject']);
     $incomplete = ($transcript['subjectTruncated'] ?? false) === true || ($transcript['hasMore'] ?? false) === true;
     foreach ($transcript['messages'] as $turn) {
@@ -26,6 +28,9 @@ function vynx_ticket_deep_minimize(array $transcript): array
             $sensitive = $sensitive || vynx_ticket_triage_sensitive($turn['message']);
         } else {
             $botTurns++;
+            if (vynx_ticket_deep_is_reference_prompt($turn['message'])) {
+                $referencePrompts++;
+            }
         }
     }
     if (!$customers || end($transcript['messages'])['sender'] !== 'customer') {
@@ -69,6 +74,7 @@ function vynx_ticket_deep_minimize(array $transcript): array
     preg_match_all('/\b(?:loi|error)\s*(401|403|404|500|502|503|504)\b/', $text, $codes);
     return ['intent'=>$intent,'selection'=>$selection,'ambiguousReference'=>count($references) > 1,
         'facts'=>['product'=>$product,'errorCodes'=>array_values(array_unique($codes[1])),
+            'referencePromptCount'=>$referencePrompts,
             'symptom'=>preg_match('/\b(trang trang|blank page|white screen)\b/', $text) ? 'blank_page' : 'unspecified',
             'timeProvided'=>preg_match('/\b(?:[0-2]?\d:[0-5]\d|tu luc|bat dau luc|since|started at)\b/', $text) === 1,
             'repeatUnresolved'=>$botTurns >= 2 && preg_match('/\b(van|chua|still|again|tiep tuc)\b/', $latest) === 1],

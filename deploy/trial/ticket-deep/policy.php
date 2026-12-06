@@ -23,6 +23,14 @@ function vynx_ticket_deep_plan(array $minimized, ?array $context, int $now): arr
         'fallback'=>'Mình ghi nhận cập nhật của bạn. Ticket vẫn mở; nếu cần hỗ trợ tiếp, bạn trả lời ngay trong ticket này để giữ đúng ngữ cảnh.']);
     if ($minimized['ambiguousReference']) return array_replace($base,['question'=>'reference',
         'fallback'=>'Có nhiều mã trong yêu cầu nên mình chưa chọn đơn hoặc dịch vụ để đối chiếu. Bạn cho biết mã nào cần hỗ trợ trong lượt này nhé.']);
+    if ($intent==='delivery' && $context===null && $minimized['selection']['reference']===null) {
+        $prompts=$minimized['facts']['referencePromptCount'] ?? 0;
+        if (!is_int($prompts) || $prompts<0 || $prompts>12) throw new DomainException('Bounded reference collection required');
+        $body=vynx_ticket_deep_reference_prompt($base['product'],$prompts>0);
+        // Collect the required private hint deterministically before model or business access.
+        return array_replace($base,['category'=>'provisioning','question'=>'reference','referenceCollection'=>true,
+            'requiresHuman'=>$prompts>=2,'fallback'=>$body]);
+    }
     if ($context!==null) {
         $context=vynx_ticket_deep_context($context,$now);
         $base['contextVersion']=$context['version']===str_repeat('0',64)?null:$context['version'];
@@ -92,8 +100,10 @@ function vynx_ticket_deep_render(array $plan, ?array $model, array $identity): a
     $knowledge=$model['knowledgeIds'] ?? array_slice($plan['allowedKnowledge'],0,2);
     if (in_array('payment_once',$plan['allowedKnowledge'],true) && !in_array('payment_once',$knowledge,true)) $knowledge[]='payment_once';
     foreach ($knowledge as $id) $body.="\n".vynx_ticket_deep_knowledge($plan['product'])[$id];
-    $body.=$human?"\nTicket cần nhân viên kiểm tra thêm; ticket vẫn mở, chưa được coi là đã giải quyết."
-        :"\nBạn có thể trả lời tiếp trong ticket này. Ticket vẫn mở, mình chưa thao tác thay đổi dịch vụ.";
+    if ($human) $body.="\nTicket cần nhân viên kiểm tra thêm; ticket vẫn mở, chưa được coi là đã giải quyết.";
+    elseif (($plan['referenceCollection'] ?? false)!==true) {
+        $body.="\nBạn có thể trả lời tiếp trong ticket này. Ticket vẫn mở, mình chưa thao tác thay đổi dịch vụ.";
+    }
     // Only server-authored text is address-rewritten; arbitrary model prose is left intact.
     if ($model===null) $body=vynx_ticket_address_scripted($body,$identity);
     if (mb_strlen($body,'UTF-8')>2000) throw new DomainException('Bounded ticket reply required');

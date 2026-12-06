@@ -50,7 +50,7 @@ def main():
     manifest_bytes = (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
     (destination / "manifest.json").write_bytes(manifest_bytes)
     tests = {}
-    for name in ["tests.php", "test-cycle.php", "test-transport.php"]:
+    for name in ["tests.php", "test-cycle.php", "test-transport.php", "test-reference.php"]:
         tests[name] = (own / name).read_bytes()
     adapter = own / "tests" / "fixtures" / "adapter"
     for path in adapter.rglob("*"):
