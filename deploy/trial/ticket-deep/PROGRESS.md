@@ -1,5 +1,25 @@
 # Ticket Deep Checkpoint
 
+## Current Production Status 2026-12-06 17:18 +07:00
+
+- DEPLOYED_VERIFIED for the approved private-worker cutover. This supersedes the earlier BLOCKED/LOCAL_VERIFIED snapshots below; their failed attempts remain historical evidence.
+- Azure release `ticket-deep-609da9723cf2`, ON manifest `c59f4b01b0008ad1ac79c1dd278adaa0cb3f65dc68f2a46912448a61c8938e6e`, R2 operator `082af4e5e8915aef08c47d4227ea34a0899a53ba092979bacd47a13ea755abea`. Same20 runtime files/136814bytes;33 private+production pins verified. Source prerequisites were already pushed in `5c53d6a`/`ad79347`; this is a scoped release, not whole-Git-HEAD parity.
+- Legitimate approved PS5 test-process-only RemoteSigned acceptance passed fingerprint7/operator244 including39 faults/proof9. Coordinator command tests49 and independent generated-PS AST review passed. Real file/ACL tests and mocked scheduler tests remain explicitly distinct from actual Azure results.
+- Fresh preflight, inert upload, writes0 preflight, ONE guarded R2 Apply, full R2 verify and another full verify AFTER the new scheduled run all PASS. Task `VynxTicketIncidentAutoSupport` naturally ran at `2026-12-06T10:16:16Z`, after activation journal `10:16:01.234024Z`, then Ready/LastResult0. No manual --once or Start-ScheduledTask. Watcher-only acceptance was explicitly rejected as insufficient; exact R2 integrity checks and baseline comparison were also required and passed.
+- New revision2 enabled, old worker config disabled; same claim key, activation54/263, current cursor60 preserved. Existing claims are not reset/retried; no historical backfill. Task principal/triggers/settings/security preserved. Protected backups remain inside the new private release; old failed release104cc54fe463 and recovery evidence are untouched. After enable intent, recovery is disable-new-only, never automatically enable the old worker.
+- Website/DB remain Azure, bot backend AWS. Root/login strictTLS HEAD200 with existing CF/security headers; Azure-to-AWS8085 health200. Web/DB process IDs+creation dates and guide manifest unchanged. PHP8.2.34 mbstring/mysqli/mysqlnd/curl verified using the task's extension flags. No website source/schema/proxy/firewall/key/limits changes.
+- Evidence kept locally in `../ticket-deep-vynx-20261206/artifacts/deep-rollout-609da9723cf2/` (session, stage, preflight-window, apply-window, watch and two verify receipts), plus final-preflight1796551743459/1796552222065 and public-smoke1796552223137. Coordinator progress is in `../ticket-deep-resume-20261206/coordinator/PROGRESS.md`. Raw runtime artifacts/private config are not published to Git.
+- No extra synthetic model evaluations: all budgets remain exhausted; prior grounded batch3/3 is historical synthetic acceptance. Live customer-ticket reply E2E is NOT_RUN in this cutover; schedule/health success is not evidence of a particular customer reply or correctness for all future questions. Tickets remain OPEN, ownership/human takeover and quotas apply; no VPS/financial actions.
+- Shutdown request is NON_FORCED and WITHHELD: unrelated chat/workload completion and unsaved-work state are not verified. This task's exec/SSH/watch operations have completed; no task timer or forced process closure is created.
+
+## Current Resume 2026-12-06 17:02 +07:00
+
+- R2 is now LOCAL_VERIFIED under a new direct human approval for RemoteSigned in exactly one Windows PowerShell 5 test process. This supersedes the earlier policy-blocked local gate below; historical Bypass output is still not used as acceptance.
+- Worker task1 / vynx_v1.1.0 verified the human approval, copied immutable inputs into its own fixture directory and ran three suites: fingerprint7, operator244 including39 injected faults, proof9. All exit codes0. Real local file/ACL/junction/PHP-digest operations; scheduler/process behavior mocked. Source hashes unchanged, default PS5 policy before/after Restricted and scopes unchanged.
+- Evidence: `../ticket-deep-resume-20261206/task1/acceptance-d447b4242b38/results.json` and that task's PROGRESS.md. Coordinator rechecked the20 runtime pins (136814bytes), ONmanifestc59f4b01b0008ad1ac79c1dd278adaa0cb3f65dc68f2a46912448a61c8938e6e and R2operator082af4e5e8915aef08c47d4227ea34a0899a53ba092979bacd47a13ea755abea.
+- New deep worker is STILL NOT activated. Awaiting separate release approval for fresh read-only Azure preflight, private package upload and switching only the existing owned worker. No server/model calls or deployment in this resume phase. All prior model budgets remain exhausted.
+- Old-worker recovery remains the latest production attestation. Feature is not marked complete; shutdown remains withheld. Existing Catalog/source changes from other chats are not part of this task.
+
 ## Final Status 2026-12-06
 
 - PARTIAL / BLOCKED, not a completed ticket-deep feature. New grounded synthetic budget used exactly 3/3, all accepted. AWS closed-writer W3 is live/verified; source commits `5c53d6a` and `ad79347` are pushed. Final B11 packages and actual Azure PHP OFF/ON proof passed, but the new Azure deep worker is NOT activated.
